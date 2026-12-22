@@ -1,0 +1,290 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  MAX_YEAR,
+  MIN_YEAR,
+  getDaysInMonth,
+  getYearChronicle,
+  type BirthDate,
+} from './data';
+import type { BirthdayResearchResponse, CelebrityPhotoResult } from './data/liveTypes';
+import { getPersonalStats } from './utils/astronomy';
+import { exportSlideshowVideo } from './utils/exportBundle';
+import { Header } from './components/Header';
+import { HeroSection } from './components/HeroSection';
+import { ExportBar } from './components/ExportBar';
+import { EventsSection } from './components/EventsSection';
+import { NewspaperSection } from './components/NewspaperSection';
+import { CultureSection } from './components/CultureSection';
+import { YearRatingSection } from './components/YearRatingSection';
+import { WorldMapSection } from './components/WorldMapSection';
+import { StarsAndSkySection } from './components/StarsAndSkySection';
+import { LifeAndFashionSection } from './components/LifeAndFashionSection';
+import { CompareYearsSection } from './components/CompareYearsSection';
+import { Footer } from './components/Footer';
+import { ResearchLoadingModal } from './components/ResearchLoadingModal';
+import { SlideVideoModal } from './components/SlideVideoModal';
+
+const STORAGE_KEY = 'vaqt_solnomasi_birthdate';
+const DEFAULT_DATE: BirthDate = { day: 15, month: 3, year: 1998 };
+
+function sanitizeDate(raw: Partial<BirthDate> | null | undefined): BirthDate {
+  const year = Math.max(MIN_YEAR, Math.min(MAX_YEAR, Number(raw?.year) || DEFAULT_DATE.year));
+  const month = Math.max(1, Math.min(12, Number(raw?.month) || DEFAULT_DATE.month));
+  const maxDay = getDaysInMonth(year, month);
+  const day = Math.max(1, Math.min(maxDay, Number(raw?.day) || DEFAULT_DATE.day));
+  return { day, month, year };
+}
+
+function getInitialDate(): BirthDate {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('y')) {
+      return sanitizeDate({
+        year: Number(params.get('y')),
+        month: Number(params.get('m') || 1),
+        day: Number(params.get('d') || 1),
+      });
+    }
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      return sanitizeDate(JSON.parse(saved) as Partial<BirthDate>);
+    }
+  } catch {
+    // Ignore storage/URL parsing errors
+  }
+  return DEFAULT_DATE;
+}
+
+export function App() {
+  const [birthDate, setBirthDate] = useState<BirthDate>(getInitialDate);
+  const yearInputRef = useRef<HTMLSelectElement | null>(null);
+
+  const chronicle = useMemo(() => getYearChronicle(birthDate.year), [birthDate.year]);
+  const stats = useMemo(() => getPersonalStats(birthDate), [birthDate]);
+
+  // Grounded deep research state keyed by YYYY-M-D
+  const [researchByDate, setResearchByDate] = useState<Record<string, BirthdayResearchResponse>>({});
+  const [researchModalOpen, setResearchModalOpen] = useState(false);
+  const [researchStatus, setResearchStatus] = useState<'loading' | 'done' | 'error'>('loading');
+  const [researchError, setResearchError] = useState<string | null>(null);
+  const [isResearching, setIsResearching] = useState(false);
+
+  // Real celebrity photos fetched via Wikipedia proxy
+  const [celebrityPhotos, setCelebrityPhotos] = useState<Record<string, CelebrityPhotoResult>>({});
+  const attemptedPhotosRef = useRef<Set<string>>(new Set());
+
+  // Slide / Video viewer & MP4 export state
+  const [slidesOpen, setSlidesOpen] = useState(false);
+  const [isExportingMp4, setIsExportingMp4] = useState(false);
+  const [mp4Progress, setMp4Progress] = useState(0);
+  const [mp4ProgressText, setMp4ProgressText] = useState('');
+
+  const dateKey = `${birthDate.year}-${birthDate.month}-${birthDate.day}`;
+  const currentResearch = researchByDate[dateKey] ?? null;
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(birthDate));
+      const url = new URL(window.location.href);
+      url.searchParams.set('y', String(birthDate.year));
+      url.searchParams.set('m', String(birthDate.month));
+      url.searchParams.set('d', String(birthDate.day));
+      window.history.replaceState({}, '', url.toString());
+    } catch {
+      // Ignore history/storage errors in restricted environments
+    }
+    document.title = `${birthDate.year}-yil solnomasi — Vaqt Solnomasi`;
+  }, [birthDate]);
+
+  // Fetch real portrait photos for current year's celebrities
+  useEffect(() => {
+    let active = true;
+    for (const person of chronicle.celebrities) {
+      if (attemptedPhotosRef.current.has(person.name)) continue;
+      attemptedPhotosRef.current.add(person.name);
+      fetch(`/api/celebrity-photo?name=${encodeURIComponent(person.name)}&year=${chronicle.year}`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: CelebrityPhotoResult | null) => {
+          if (active && data) {
+            setCelebrityPhotos((prev) => ({ ...prev, [person.name]: data }));
+          }
+        })
+        .catch(() => {
+          // graceful fallback to monogram card
+        });
+    }
+    return () => {
+      active = false;
+    };
+  }, [chronicle.celebrities, chronicle.year]);
+
+  const startBirthdayResearch = useCallback(async (targetDate: BirthDate) => {
+    const safe = sanitizeDate(targetDate);
+    setBirthDate(safe);
+    setResearchModalOpen(true);
+    setResearchStatus('loading');
+    setResearchError(null);
+    setIsResearching(true);
+
+    try {
+      const res = await fetch('/api/research-birthday', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(safe),
+      });
+      const json = (await res.json().catch(() => null)) as
+        | (BirthdayResearchResponse & { error?: string })
+        | null;
+
+      if (!res.ok || !json || !json.data) {
+        setResearchStatus('error');
+        setResearchError(
+          json?.error || 'Manbalardan ma’lumot yig‘ib bo‘lmadi. Keyinroq qayta urinib ko‘ring.'
+        );
+        return;
+      }
+
+      const key = `${safe.year}-${safe.month}-${safe.day}`;
+      setResearchByDate((prev) => ({ ...prev, [key]: json }));
+      setResearchStatus('done');
+    } catch {
+      setResearchStatus('error');
+      setResearchError('Serverga ulanib bo‘lmadi. Internetingizni tekshirib qayta urinib ko‘ring.');
+    } finally {
+      setIsResearching(false);
+    }
+  }, []);
+
+  const exportContext = useMemo(
+    () => ({
+      birthDate,
+      chronicle,
+      stats,
+      research: currentResearch,
+      celebrityPhotos,
+    }),
+    [birthDate, chronicle, stats, currentResearch, celebrityPhotos]
+  );
+
+  const handleExportMp4 = useCallback(async () => {
+    if (isExportingMp4) return;
+    setIsExportingMp4(true);
+    setMp4Progress(2);
+    setMp4ProgressText('Video tayyorlanmoqda...');
+    try {
+      await exportSlideshowVideo(exportContext, (pct, label) => {
+        setMp4Progress(pct);
+        setMp4ProgressText(label);
+      });
+    } catch (err) {
+      setMp4ProgressText(
+        err instanceof Error ? err.message : 'MP4 video yaratishda xatolik yuz berdi.'
+      );
+    } finally {
+      window.setTimeout(() => {
+        setIsExportingMp4(false);
+        setMp4Progress(0);
+        setMp4ProgressText('');
+      }, 1200);
+    }
+  }, [exportContext, isExportingMp4]);
+
+  const handleSelectYearClick = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.setTimeout(() => {
+      yearInputRef.current?.focus();
+    }, 320);
+  };
+
+  const handleJumpYear = (year: number) => {
+    const next = sanitizeDate({ day: birthDate.day, month: birthDate.month, year });
+    setBirthDate(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-paper text-ink">
+      <Header onSelectYearClick={handleSelectYearClick} />
+
+      <main className="flex-1">
+        <HeroSection
+          birthDate={birthDate}
+          chronicle={chronicle}
+          stats={stats}
+          onChangeDate={(next) => setBirthDate(sanitizeDate(next))}
+          onStartResearch={(next) => void startBirthdayResearch(next)}
+          onOpenSlides={() => setSlidesOpen(true)}
+          yearInputRef={yearInputRef}
+        />
+
+        <ExportBar
+          context={exportContext}
+          onOpenSlides={() => setSlidesOpen(true)}
+          onExportMp4={() => void handleExportMp4()}
+          isExportingMp4={isExportingMp4}
+          mp4ProgressText={mp4ProgressText}
+        />
+
+        <EventsSection chronicle={chronicle} />
+
+        <NewspaperSection birthDate={birthDate} chronicle={chronicle} />
+
+        <CultureSection
+          chronicle={chronicle}
+          onOpenSlides={() => setSlidesOpen(true)}
+        />
+
+        {/* Community Star Rating right in the middle of the site */}
+        <YearRatingSection year={birthDate.year} />
+
+        {/* Interactive World Map + Live Seasonal Fruits + Birds + Foods + Winter Snow */}
+        <WorldMapSection
+          birthDate={birthDate}
+          chronicle={chronicle}
+          research={currentResearch}
+          onTriggerResearch={() => void startBirthdayResearch(birthDate)}
+          isResearching={isResearching}
+        />
+
+        <StarsAndSkySection
+          birthDate={birthDate}
+          chronicle={chronicle}
+          celebrityPhotos={celebrityPhotos}
+        />
+
+        <LifeAndFashionSection chronicle={chronicle} />
+
+        <CompareYearsSection primary={chronicle} />
+      </main>
+
+      <Footer onJumpYear={handleJumpYear} />
+
+      <ResearchLoadingModal
+        open={researchModalOpen}
+        birthDate={birthDate}
+        status={researchStatus}
+        errorMessage={researchError}
+        sourceCount={currentResearch?.sources.length ?? 0}
+        onClose={() => {
+          setResearchModalOpen(false);
+          if (researchStatus === 'done') {
+            document.getElementById('xarita')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }}
+        onRetry={() => void startBirthdayResearch(birthDate)}
+      />
+
+      <SlideVideoModal
+        open={slidesOpen}
+        onClose={() => setSlidesOpen(false)}
+        context={exportContext}
+        onExportMp4={() => void handleExportMp4()}
+        isExportingMp4={isExportingMp4}
+        mp4Progress={mp4Progress}
+        mp4ProgressText={mp4ProgressText}
+      />
+    </div>
+  );
+}
+
+export default App;

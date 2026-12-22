@@ -1,0 +1,438 @@
+import type { RawYearRecord } from './types';
+import { expandYear } from './years1950_1979';
+
+type CompactYear = Parameters<typeof expandYear>[0];
+
+const RAW: CompactYear[] = [
+  {
+    y: 2005, tag: 'YouTube tug‘ilishi', hl: 'YouTube, Google Maps va “Kelgindi kuyov”', pop: '6,52 mlrd',
+    ld: ['14-fevral', 'fan', 'YouTube video platformasiga asos solindi', '23-aprelda “Me at the zoo” nomli ilk 19 soniyalik video yuklandi. Shu yili 8-fevralda Google Maps ham ishga tushib, dunyo xaritasini ekranimizga olib keldi.'],
+    ev: [
+      ['14-yanvar', 'fan', '“Gyuygens” zondi Titanga qo‘ndi', 'Insoniyat tarixidagi eng uzoq sayyora yo‘ldoshiga qo‘nish amalga oshdi.'],
+      ['Kuz', 'ozbekiston', '“Kelgindi kuyov” filmi', 'Rustam Sa’diyevning Ulug‘bek Qodirov va Rayhon ishtirokidagi eng mashhur komediyasi chiqdi!'],
+      ['27-aprel', 'fan', 'Airbus A380 ilk parvozi', 'Dunyodagi eng katta ikki qavatli yo‘lovchi samolyoti havoga ko‘tarildi.'],
+      ['16-fevral', 'jahon', 'Kioto protokoli kuchga kirdi', 'Iqlim o‘zgarishiga qarshi global majburiyatlar rasman boshlandi.'],
+    ],
+    sg: [
+      ['We Belong Together', 'Mariah Carey', 'Jahon', 'R&B-pop', '14 hafta 1-o‘rinda turib o‘n yillik qo‘shig‘i deb topildi.'],
+      ['Hollaback Girl', 'Gwen Stefani', 'Jahon', 'Pop', '1 million raqamli yuklab olishga yetgan ilk qo‘shiq.'],
+      ['Bemor / Sen', 'Ozodbek Nazarbekov / Rayhon', "O'zbekiston", 'Estrada', '2005-yilning eng mashhur o‘zbek qo‘shiqlari.'],
+    ],
+    sc: [
+      ['Batman Begins / Harry Potter 4', 'Kristofer Nolan / Mayk Nyuel', 'film', 'Fentezi / Jangari', 'Yilning eng ko‘p muhokama qilingan filmlari.'],
+      ['The Office (US) / Prison Break', 'NBC / Fox', 'serial', 'Komediya / Triller', 'Butun dunyo sevib tomosha qilgan afsonaviy seriallar!'],
+      ['Kelgindi kuyov / Fotima va Zuhra', 'Rustam Sa’diyev / Bahrom Yoqubov', 'ozbek', 'Komediya / Drama', 'O‘zbek kinoteatrlarida rekord o‘rnatgan ikki mashhur film!'],
+    ],
+    pr: [
+      ['The New York Times', 'Jahon', 'Google Maps: sun’iy yo‘ldosh orqali har bir ko‘chani ko‘ring', 'Navigatsiya va sayohat butunlay osonlashmoqda.'],
+      ['Xalq so‘zi', "O'zbekiston", '2005-yil — Sihat-salomatlik yili', 'O‘zbekistonda sport majmualari va tibbiyot markazlari ko‘paydi.'],
+      ['The Guardian', 'Jahon', 'Airbus A380 ilk bor osmonga ko‘tarildi', '800 dan ortiq yo‘lovchiga mo‘ljallangan ulkan layner.'],
+    ],
+    q: ['Kichik bir g‘oya ba’zan butun dunyoni bir ekranda birlashtiradi.', '2005-yil internet solnomasi'],
+    cb: [
+      ['Mariah Carey', 'Xonanda', 'Jahon', 'Tilla to‘lqinli soch va nafis kechki liboslar.', '“The Emancipation of Mimi” bilan katta qaytish qildi.'],
+      ['Ronaldinho', 'Futbolchi', 'Jahon', 'Uzun jingalak soch, 10-raqamli Barselona libosi va tabassum.', '“Oltin to‘p” sohibi bo‘lib futbol muxlislarini maftun etdi.'],
+      ['Lola Yo‘ldosheva', 'Xonanda', "O'zbekiston", 'Yorqin zamonaviy uslub va mayin pop ovoz.', '“Kelgindi kuyov” va xit qo‘shiqlari bilan mashhurlik cho‘qqisida.'],
+    ],
+    ec: ['81 600 so‘m', '$2 950 / oy', '1 120 so‘m', '220 so‘m', '500 so‘m / l', '4 200 so‘m / kg', '1 200 so‘m', '120 so‘m', 370, 163, '2005-yil — Sihat-salomatlik yili.'],
+    lw: [
+      ['O‘lim jazosini bekor qilishga tayyorgarlik farmoni (1-avgust)', "O'zbekiston", '2008-yil 1-yanvardan o‘lim jazosini butunlay bekor qilish belgilandi.'],
+      ['Kioto protokolining rasman kuchga kirishi', 'Jahon', 'Xalqaro ekologik majburiyatlar amalga kirdi.'],
+    ],
+    gd: 'YouTube millionlab insonlarga bepul ta’lim, til o‘rganish va o‘z iste’dodini dunyoga ko‘rsatish imkonini berdi.',
+    fn: '“Boho-chic” uzun yubkalar, keng belbog‘lar, tor jinsilar (skinny) va katta sumkalar.',
+    fi: ['Tor “skinny” jinsilar', 'Katta quyosh ko‘zoynaklari', 'Polo ko‘ylaklar', 'Baletka tuflilar'],
+  },
+  {
+    y: 2006, tag: 'Twitter va Berlindagi final', hl: 'Twitter, Italiya chempionligi va “Kelgindi kelin”', pop: '6,60 mlrd',
+    ld: ['21-mart', 'fan', 'Twitterda ilk xabar (tvit) yozildi', 'Jek Dorsi “just setting up my twttr” degan qisqa xabarni joyladi. 9-iyulda esa Berlinda Italiya Fransiyani penaltilar seriyasida yengib, to‘rtinchi bor Jahon chempioni bo‘ldi.'],
+    ev: [
+      ['24-avgust', 'fan', 'Pluton “mitti sayyora” deb e’lon qilindi', 'Xalqaro astronomiya ittifoqi Quyosh tizimida 8 ta asosiy sayyora qolishini tasdiqladi.'],
+      ['19-noyabr', 'fan', 'Nintendo Wii va PlayStation 3', 'Harakatni sezuvchi o‘yinlar butun oilani televizor oldiga to‘pladi.'],
+      ['Kuz', 'ozbekiston', '“Kelgindi kelin” filmi', 'Dilnoza Kubayeva va Farrux Soipovning mashhur romantik komediyasi!'],
+      ['Sentabr', 'ozbekiston', 'Qarshi — 2700 yoshda, “Ma’mun akademiyasi” — 1000', 'Xorazm Ma’mun akademiyasi va Qarshi shahri yubileylari nishonlandi.'],
+    ],
+    sg: [
+      ['Hips Don’t Lie', 'Shakira', 'Jahon', 'Lotin-pop', '55 davlatda 1-o‘rinni olgan yilning eng yorqin raqs xiti.'],
+      ['Crazy', 'Gnarls Barkley', 'Jahon', 'Soul-pop', 'Faqat raqamli yuklab olish orqali Britaniyada 1-o‘rinni olgan ilk qo‘shiq.'],
+      ['Kelgindi kelin / Yomg‘ir', 'Dilnoza / Shohruxxon / Ziyoda', "O'zbekiston", 'Pop', 'Radio va telekanallarda tinmay yangragan taronalar.'],
+    ],
+    sc: [
+      ['Pirates of the Caribbean 2 / The Devil Wears Prada', 'Gor Verbinski / Devid Frenkel', 'film', 'Sarguzasht / Drama', 'Yilning eng ko‘p tomoshabin to‘plagan filmlari.'],
+      ['Dexter / Heroes', 'Showtime / NBC', 'serial', 'Triller / Fantastika', '2006-yilning eng shov-shuvli yangi seriallari.'],
+      ['Kelgindi kelin', 'Rustam Sa’diyev', 'ozbek', 'Komediya-melodrama', 'Dilnoza Kubayevaning betakror ijrosi bilan xalq sevgisini qozondi!'],
+    ],
+    pr: [
+      ['Xalq so‘zi', "O'zbekiston", 'Xorazm Ma’mun akademiyasi — 1000 yoshda!', 'Buyuk ajdodlarimizning ilmiy merosi xalqaro miqyosda e’tirof etildi.'],
+      ['La Gazzetta dello Sport', 'Jahon', 'Italiya — to‘rt karra Jahon chempioni!', 'Fabio Kannavaro Berlinda oltin kubokni baland ko‘tardi.'],
+      ['The New York Times', 'Jahon', 'Pluton endi sayyora emas: maktab darsliklari yangilanadi', 'Astronomlar sayyora ta’rifiga aniqlik kiritdi.'],
+    ],
+    q: ['Qadimiy ilm markazlarining chirog‘i asrlar osha insoniyat yo‘lini yoritadi.', 'Ma’mun akademiyasi yubileyidan'],
+    cb: [
+      ['Shakira', 'Xonanda', 'Jahon', 'Uzun tilla jingalak soch, sharqona raqs va yorqin tabassum.', 'Jahon chempionati yopilish marosimida kuyladi.'],
+      ['Dilnoza Kubayeva', 'Aktrisa', "O'zbekiston", 'Samimiy tabassum, milliy va zamonaviy nafislik uyg‘unligi.', '“Kelgindi kelin” bilan O‘zbekistonning eng sevimli aktrisasiga aylandi.'],
+      ['Taylor Swift', 'Yosh xonanda', 'Jahon', 'Jingalak soch, akustik gitara va kovboy etiklari.', '16 yoshida ilk debyut albomini chiqardi.'],
+    ],
+    ec: ['109 000 so‘m', '$3 050 / oy', '1 220 so‘m', '250 so‘m', '650 so‘m / l', '5 000 so‘m / kg', '1 500 so‘m', '150 so‘m', 436, 167, '2006-yil — Homiylar va shifokorlar yili.'],
+    lw: [
+      ['BMT Nogironlar huquqlari konvensiyasi (13-dekabr)', 'Jahon', 'Imkoniyati cheklangan insonlarning teng huquqliligini mustahkamladi.'],
+      ['“Homiylar va shifokorlar yili” dasturi', "O'zbekiston", 'Tibbiyot xodimlari maoshi va shifoxonalar jihozlanishi yaxshilandi.'],
+    ],
+    gd: 'BMT Nogironlar huquqlari konvensiyasini qabul qildi; Muhammad Yunus esa kambag‘allarga mikrokredit bergani uchun Nobel tinchlik mukofotini oldi.',
+    fn: '“The Devil Wears Prada” ta’sirida nafis paltolar, katta ko‘zoynaklar, tor jinsi va baland etiklar.',
+    fi: ['Nafis klassik paltolar', 'Tor jinsi va baland etik', 'Katta charm sumkalar', 'Yorqin ipak sharflar'],
+  },
+  {
+    y: 2007, tag: 'iPhone inqilobi', hl: 'Ilk iPhone taqdimoti va “Toshkent — Islom madaniyati poytaxti”', pop: '6,69 mlrd',
+    ld: ['9-yanvar', 'fan', 'Stiv Jobs ilk iPhoneni taqdim etdi', '“Bugun Apple telefonni qayta kashf qilmoqda!” — sensorli ekranli smartfon insoniyatning muloqot, fotosurat, musiqa va internetdan foydalanish usulini abadiy o‘zgartirdi.'],
+    ev: [
+      ['Yil davomida', 'ozbekiston', 'Toshkent — Islom madaniyati poytaxti', 'ISESCO qarori bilan poytaxtimizda Hazrati Imom (Hastimom) majmuasi muhtasham tarzda qayta barpo etildi!'],
+      ['21-iyul', 'jahon', '“Garri Potter”ning so‘nggi kitobi', 'Birinchi 24 soatda 11 million nusxa sotilib jahon rekordini o‘rnatdi.'],
+      ['Sentabr', 'ozbekiston', 'Marg‘ilon — 2000, Samarqand — 2750', 'Ipakchilik poytaxti Marg‘ilon va qadimiy Samarqand yubileylari o‘tkazildi.'],
+      ['7-iyul', 'jahon', 'Dunyoning yangi 7 mo‘jizasi', '100 million ovoz bilan Toj Mahal, Petra, Kolizey va boshqalar tanlandi.'],
+    ],
+    sg: [
+      ['Umbrella', 'Rihanna', 'Jahon', 'Pop-R&B', 'Riannani global superyulduzga aylantirgan yil xiti.'],
+      ['Irreplaceable', 'Beyoncé', 'Jahon', 'R&B-pop', '10 hafta 1-o‘rinda turgan mashhur qo‘shiq.'],
+      ['Yig‘lama / Panoh', 'Ozodbek Nazarbekov / Ulug‘bek Rahmatullayev', "O'zbekiston", 'Estrada', 'O‘zbekistondagi eng sevimli lirik qo‘shiqlar.'],
+    ],
+    sc: [
+      ['Ratatouille / Transformers', 'Pixar / Maykl Bey', 'film', 'Animatsiya / Fantastika', 'Yilning eng ommabop va yorqin filmlari.'],
+      ['The Big Bang Theory / Gossip Girl', 'CBS / CW', 'serial', 'Sitkom / Drama', 'O‘n yillikning eng mashhur yangi seriallari boshlandi!'],
+      ['Panoh / Telba (tayyorgarlik)', 'Rustam Sa’diyev / Ayub Shahobiddinov', 'ozbek', 'Drama', '“Telba” filmi o‘zbek kinosida yangi badiiy cho‘qqiga chiqish arafasida.'],
+    ],
+    pr: [
+      ['The New York Times', 'Jahon', 'Apple iPhone: tugmasiz telefon va cho‘ntakdagi internet', 'Texnologiya olami yangi eraga qadam qo‘ydi.'],
+      ['Xalq so‘zi', "O'zbekiston", 'Hazrati Imom majmuasi yangi qiyofada ochildi', 'Toshkent — 2007-yil Islom madaniyati poytaxti.'],
+      ['The Guardian', 'Jahon', '“Garri Potter” yakuni uchun kitob do‘konlarida tuni bilan navbat', 'Dunyodagi eng tez sotilgan kitob rekordi o‘rnatildi.'],
+    ],
+    q: ['Oddiylik — eng yuksak mukammallikdir.', 'iPhone taqdimoti ruhi'],
+    cb: [
+      ['Steve Jobs', 'Ixtirochi', 'Jahon', 'Qora vodolazka, ko‘k Levi’s jinsi va dumaloq ko‘zoynak.', 'Ilk iPhone bilan zamonaviy mobil dunyoni yaratdi.'],
+      ['Rihanna', 'Xonanda', 'Jahon', 'Qisqa assimetrik qora bob soch va yorqin zamonaviy liboslar.', '“Umbrella” bilan Gremmi mukofotini oldi.'],
+      ['Ozodbek Nazarbekov', 'Xonanda', "O'zbekiston", 'Klassik kostyum, milliy ruh va xalqona samimiyat.', '“Istiqlol” (Xalqlar do‘stligi) saroyida ko‘p kunlik rekord konsertlar berdi.'],
+    ],
+    ec: ['146 000 so‘m', '$3 180 / oy', '1 265 so‘m', '300 so‘m', '800 so‘m / l', '6 000 so‘m / kg', '2 000 so‘m', '200 so‘m', 486, 182, '2007-yil — Ijtimoiy himoya yili.'],
+    lw: [
+      ['“Ijtimoiy himoya yili” dasturi', "O'zbekiston", 'Kam ta’minlangan oilalar va yolg‘iz keksalarga yordam kuchaytirildi.'],
+      ['Lissabon shartnomasi', 'Jahon', 'Yevropa Ittifoqining boshqaruv tizimini isloh qildi.'],
+    ],
+    gd: 'Toshkentda Hazrati Imom majmuasi qayta barpo etilib, nodir Usmon Mushafi uchun zamonaviy muzey yaratildi.',
+    fn: '“Gossip Girl” uslubidagi soch obodoklari, tor jinsilar, yorqin kardiganlar va klassik trench plashlar.',
+    fi: ['Trench plashlar', 'Soch obodoklari', 'Yorqin kardiganlar', 'Sensorli telefonlar (iPhone)'],
+  },
+  {
+    y: 2008, tag: 'Pekin va Android', hl: 'Pekin Olimpiadasi, “Telba” va ilk Android smartfon', pop: '6,77 mlrd',
+    ld: ['8-avgust', 'sport', 'Pekin Yozgi Olimpiadasi: Useyn Bolt va o‘zbek sportchilari', 'Useyn Bolt 100 va 200 metrda jahon rekordlarini yangiladi; Maykl Felps 8 ta oltin oldi. O‘zbekistonlik sportchilar (Abdullo Tangriyev, Anton Fokin, Rishod Sobirov, Ekaterina Xilko va boshqalar) 6 ta medalni qo‘lga kiritdi!'],
+    ev: [
+      ['23-sentabr', 'fan', 'Ilk Android smartfoni (HTC Dream) chiqdi', 'Bugun dunyodagi eng ko‘p tarqalgan mobil operatsion tizim ish boshladi.'],
+      ['4-noyabr', 'jahon', 'Barak Obama AQSh prezidenti etib saylandi', 'Mamlakat tarixidagi ilk afroamerikalik prezident.'],
+      ['29-iyun', 'sport', 'Ispaniya Yevropa chempioni', '44 yillik tanaffusdan so‘ng oltin davrini boshladi.'],
+      ['1-yanvar', 'ozbekiston', 'O‘zbekistonda o‘lim jazosi bekor qilindi', 'Insonparvarlik yo‘lidagi tarixiy huquqiy islohot kuchga kirdi.'],
+    ],
+    sg: [
+      ['Viva la Vida', 'Coldplay', 'Jahon', 'Alternativ rok', 'Yilning eng yaxshi qo‘shig‘i uchun Gremmi sovrindori.'],
+      ['Poker Face / Just Dance', 'Lady Gaga', 'Jahon', 'Pop', 'Ledi Gagani jahon superyulduziga aylantirgan debyut.'],
+      ['Telba / Yulduzlar', 'Samandar / Rayhon / Bojalalar', "O'zbekiston", 'Pop', '“Bojalar” guruhi o‘zbek yoshlarining eng sevimli jamoasiga aylandi!'],
+    ],
+    sc: [
+      ['The Dark Knight / Iron Man', 'Kristofer Nolan / Jon Favro', 'film', 'Superqahramon', 'Marvel koinoti (MCU) “Temir odam” bilan boshlandi!'],
+      ['Breaking Bad', 'Vins Gilligan', 'serial', 'Drama', '20-yanvarda boshlanib, televideniye tarixidagi eng yuqori baholangan serialga aylandi.'],
+      ['Telba', 'Ayub Shahobiddinov', 'ozbek', 'Melodrama', 'Ulug‘bek Qodirov va Dilnoza Kubayevaning eng ta’sirli filmlaridan biri!'],
+    ],
+    pr: [
+      ['Xalq so‘zi', "O'zbekiston", '1-yanvardan O‘zbekistonda o‘lim jazosi bekor qilindi', 'Sud-huquq tizimini liberallashtirishda tarixiy qadam.'],
+      ['The New York Times', 'Jahon', 'Useyn Bolt — sayyoraning eng tez odami (9,69 soniya)!', 'Pekin “Qush uyasi” stadionida jahon rekordi.'],
+      ['The Guardian', 'Jahon', 'Katta adron kollayderi (CERN) ishga tushirildi', 'Insoniyat yaratgan eng yirik ilmiy laboratoriya.'],
+    ],
+    q: ['Umid — qo‘rquvdan kuchliroqdir.', '2008-yil — Yangilanish ruhi'],
+    cb: [
+      ['Usain Bolt', 'Sprinter', 'Jahon', 'Sariq-yashil Yamayka libosi va mashhur “chaqmoq” ishorasi.', '3 ta oltin medal va 3 ta jahon rekordi!'],
+      ['Jahongir Poziljonov (“Bojalar”)', 'Xonanda va aktyor', "O'zbekiston", 'Quvnoq, rang-barang zamonaviy kiyim va hazilomuz tabassum.', '“Boyvachcha” va “Bojalar” xitlari bilan rekord o‘rnatdi.'],
+      ['Robert Downey Jr.', 'Aktyor', 'Jahon', 'Qizil-tilla kostyum va ishonchli tabassum.', 'Toni Stark roli bilan Marvel davrini boshladi.'],
+    ],
+    ec: ['228 000 so‘m', '$3 300 / oy', '1 320 so‘m', '350 so‘m', '1 000 so‘m / l', '7 500 so‘m / kg', '3 000 so‘m', '250 so‘m', 650, 228, '2008-yil — Yoshlar yili.'],
+    lw: [
+      ['O‘lim jazosini bekor qilish to‘g‘risidagi qonun (1-yanvar)', "O'zbekiston", 'O‘zbekistonda inson huquqlarini himoyalashning eng muhim qadami.'],
+      ['“Bola huquqlarining kafolatlari to‘g‘risida”gi qonun', "O'zbekiston", '7-yanvarda qabul qilinib, bolalar himoyasi kuchaytirildi.'],
+    ],
+    gd: 'O‘zbekistonda o‘lim jazosining bekor qilinishi va “Bola huquqlari kafolatlari” qonunining qabul qilinishi.',
+    fn: 'Yorqin “gladiator” sandalilar, katta sharflar, tor jinsi va klassik Ray-Ban Wayfarer ko‘zoynaklari.',
+    fi: ['Ray-Ban Wayfarer ko‘zoynak', 'Katta jun sharflar', 'Qisqa charm kurtkalar', 'Tor jinsi shimlar'],
+  },
+  {
+    y: 2009, tag: 'Avatar va WhatsApp', hl: '“Avatar”, WhatsApp va Toshkentning 2200 yilligi', pop: '6,85 mlrd',
+    ld: ['1-sentabr', 'ozbekiston', 'Toshkent shahrining 2200 yilligi nishonlandi', 'Poytaxtimiz markazida muhtasham “O‘zbekiston” xalqaro anjumanlar saroyi ochildi! 18-dekabrda esa “Avatar” filmi 3D kino olamida inqilob qilib, tarixdagi eng serdaromad filmga aylandi.'],
+    ev: [
+      ['24-fevral', 'fan', 'WhatsApp messenjeri yaratildi', 'SMS o‘rnini egallagan zamonaviy bepul messenjerlar davri boshlandi.'],
+      ['17-may', 'fan', 'Minecraft o‘yining ilk versiyasi', 'Tarixdagi eng ko‘p sotilgan va ijodiy videoo‘yin tug‘ildi.'],
+      ['3-yanvar', 'fan', 'Bitkoin (Bitcoin) tarmog‘i ishga tushdi', 'Blokcheyn texnologiyasining ilk amaliy qo‘llanilishi.'],
+      ['25-iyun', 'jahon', 'Maykl Jekson xotirasi', 'Pop qirolining vafoti butun dunyo muxlislarini qayg‘uga soldi.'],
+    ],
+    sg: [
+      ['I Gotta Feeling', 'Black Eyed Peas', 'Jahon', 'Pop', '14 hafta 1-o‘rinda turgan bayramona xit.'],
+      ['Bad Romance', 'Lady Gaga', 'Jahon', 'Pop', 'YouTubeda ilk bor ko‘rishlar rekordini o‘rnatgan klip.'],
+      ['Janona / O‘zbekiston', 'Ozodbek Nazarbekov / Shahzoda', "O'zbekiston", 'Estrada', 'Toshkent yubileyida yangragan mashhur qo‘shiqlar.'],
+    ],
+    sc: [
+      ['Avatar / Up (Yuqoriga)', 'Jeyms Kemeron / Pixar', 'film', 'Fantastika / Animatsiya', '3D texnologiyasini har bir kinoteatrga olib kelgan film.'],
+      ['Modern Family / Glee', 'ABC / Fox', 'serial', 'Komediya', '5 marta ketma-ket Emmi olgan oilaviy komediya.'],
+      ['Janob hech kim / Ichkuyov', 'Mirjamol / Bahrom Yoqubov', 'ozbek', 'Komediya-melodrama', 'Alisher Uzoqov ishtirokidagi eng quvnoq va mashhur filmlar!'],
+    ],
+    pr: [
+      ['Xalq so‘zi', "O'zbekiston", 'Toshkent — 2200 yoshda! Anjumanlar saroyi ochildi', 'Arxeologik topilmalar poytaxt yoshini yana 200 yilga uzaytirdi.'],
+      ['The New York Times', 'Jahon', '“Avatar” — kinoteatrlarda yangi 3D olam', 'Film 2,7 milliard dollardan ortiq daromad yig‘di.'],
+      ['The Guardian', 'Jahon', 'Koinotdagi Kepler teleskopi uchirildi', 'Yerga o‘xshash minglab ekzosayyoralarni topishga kirishdi.'],
+    ],
+    q: ['Men seni ko‘ryapman — chinakam tushunish va hurmat ramzi.', '“Avatar” filmidan'],
+    cb: [
+      ['Lionel Messi', 'Futbolchi', 'Jahon', '10-raqamli libos, uzunroq soch va kamtarona tabassum.', '22 yoshida ilk “Oltin to‘p”ni va 6 ta sovrinni yutdi!'],
+      ['Taylor Swift', 'Xonanda', 'Jahon', 'Tilla jingalak soch va yorqin kechki liboslar.', '“Fearless” albomi bilan yilning eng yirik yulduziga aylandi.'],
+      ['Alisher Uzoqov', 'Aktyor', "O'zbekiston", 'Quvnoq chehra, zamonaviy yigit uslubi va hazil.', '“Janob hech kim” bilan eng mashhur o‘zbek aktyorlaridan biri!'],
+    ],
+    ec: ['330 000 so‘m', '$3 350 / oy', '1 470 so‘m', '400 so‘m', '1 200 so‘m / l', '9 000 so‘m / kg', '4 000 so‘m', '300 so‘m', 825, 275, '2009-yil — Qishloq taraqqiyoti va farovonligi yili.'],
+    lw: [
+      ['“Qishloq taraqqiyoti va farovonligi yili” dasturi', "O'zbekiston", 'Qishloqlarda namunaviy zamonaviy uylar qurilishi boshlandi.'],
+      ['Yong‘in xavfsizligi to‘g‘risidagi qonun', "O'zbekiston", 'Aholi va binolar xavfsizligi standartlari yangilandi.'],
+    ],
+    gd: 'Elinor Ostrom iqtisodiyot bo‘yicha Nobel mukofotini olgan tarixdagi ilk ayol bo‘ldi; Kepler teleskopi esa koinotni o‘rganishga kirdi.',
+    fn: 'Yorqin “boyfriend” jinsilar, yelkasi urg‘ulangan blazerlar, baland krossovkalar va jinsi ko‘ylaklar.',
+    fi: ['“Boyfriend” jinsilar', 'Yelkasi aniq blazerlar', 'Jinsi ko‘ylaklar', 'Minimalist soatlar'],
+  },
+  {
+    y: 2010, tag: 'Instagram va iPad', hl: 'Burj Xalifa, iPad, Instagram va Ispaniya chempionligi', pop: '6,93 mlrd',
+    ld: ['4-yanvar', 'jahon', 'Dunyodagi eng baland bino — Burj Xalifa ochildi', 'Dubayda 828 metrli inshoot foydalanishga topshirildi. Shu yili 3-aprelda ilk iPad, 6-oktabrda esa Instagram ilovasi ishga tushib, yangi raqamli o‘n yillikni boshladi!'],
+    ev: [
+      ['11-iyul', 'sport', 'Ispaniya ilk bor Jahon chempioni', 'Janubiy Afrikada (ilk bor Afrikada) Andres Inyesta goli Ispaniyaga kubokni olib berdi.'],
+      ['Yil davomida', 'ozbekiston', '“Barkamol avlod yili” va GM Spark', 'Asakada Spark (M300) ishlab chiqarila boshlandi; O‘zbekistonlik yoshlar sportda porladi.'],
+      ['21-may', 'fan', 'Ilk sintetik bakteriya hujayrasi', 'Biotexnologiya sohasida muhim ilmiy qadam.'],
+      ['13-oktabr', 'jahon', 'Chilida 33 konchi qutqarildi', '69 kun yer ostida qolgan barcha konchilar tirik olib chiqildi — 1 milliard kishi jonli kuzatdi!'],
+    ],
+    sg: [
+      ['Waka Waka (This Time for Africa)', 'Shakira', 'Jahon', 'Pop', 'Jahon chempionatining eng quvnoq va mashhur madhiyasi!'],
+      ['Love the Way You Lie', 'Eminem & Rihanna', 'Jahon', 'Hip-hop', 'Yilning eng ko‘p sotilgan va tinglangan qo‘shig‘i.'],
+      ['Janon bo‘laman / Bemehr', 'Ummon / Ziyoda / Munisa Rizayeva', "O'zbekiston", 'Pop', '“Ummon” guruhi o‘zbek yoshlari orasida ulkan shov-shuv ko‘tardi!'],
+    ],
+    sc: [
+      ['Inception (Muqaddima)', 'Kristofer Nolan', 'film', 'Fantastika', 'Tush ichidagi tush haqidagi eng aqlli va mashhur film.'],
+      ['Sherlock / The Walking Dead', 'BBC / AMC', 'serial', 'Detektiv / Drama', 'Benedikt Kamberbetchning zamonaviy Sherloki dunyoni zabt etdi!'],
+      ['Hijron / Ada emas, dada', 'Suhrob Hasanov / O‘zbekfilm', 'ozbek', 'Drama / Komediya', '2010-yilning eng ko‘p tomosha qilingan o‘zbek filmlari.'],
+    ],
+    pr: [
+      ['The Guardian', 'Jahon', '69 kundan so‘ng mo‘jiza: barcha 33 chililik konchi ozod!', 'Butun dunyo qutqaruvchilar mahoratini olqishladi.'],
+      ['Xalq so‘zi', "O'zbekiston", 'Asakadan yangi Chevrolet Spark avtomobili chiqdi', 'Yoshlar va oilalar uchun ixcham avtomobil ishlab chiqarilmoqda.'],
+      ['The New York Times', 'Jahon', 'Instagram birinchi haftadayoq 100 ming foydalanuvchi to‘pladi', 'Kvadrat suratlar va retro filtrlar tezda trendga aylandi.'],
+    ],
+    q: ['Umid hech qachon so‘nmaydi — hatto 700 metr yer ostida ham.', 'Chili konchilari qutqaruvidan'],
+    cb: [
+      ['Justin Bieber', 'Yosh xonanda', 'Jahon', 'Yon tarafga tushgan mashhur soch, binafsha xudi va krossovka.', '“Baby” klipi bilan 16 yoshida jahon yulduziga aylandi.'],
+      ['“Ummon” guruhi', 'Musiqiy trio', "O'zbekiston", 'Klassik qora kostyum va zamonaviy yigitlar uslubi.', '“Qanday unutding” va lirik xitlari bilan rekord o‘rnatdi.'],
+      ['Andrés Iniesta', 'Futbolchi', 'Jahon', '6-raqamli qizil Ispaniya libosi va hal qiluvchi gol.', 'Ispaniyaga tarixdagi ilk Jahon chempionligini olib berdi.'],
+    ],
+    ec: ['465 000 so‘m', '$3 450 / oy', '1 595 so‘m', '500 so‘m', '1 400 so‘m / l', '12 000 so‘m / kg', '5 000 so‘m', '400 so‘m', 930, 332, '2010-yil — Barkamol avlod yili.'],
+    lw: [
+      ['“Barkamol avlod yili” dasturi', "O'zbekiston", 'Yoshlar uchun zamonaviy musiqa maktablari va sport zallari qurildi.'],
+      ['BMT toza suvga ega bo‘lishni inson huquqi deb tan oldi', 'Jahon', '28-iyulda tarixiy rezolyutsiya qabul qilindi.'],
+    ],
+    gd: 'Chilida 33 nafar konchini qutqarish operatsiyasida dunyoning eng yaxshi muhandislari birlashib, hammani tirik olib chiqdi.',
+    fn: 'Yorqin “hipster” uslubi: flanel ko‘ylaklar, qalin ramkali ko‘zoynaklar, xudilar va oq krossovkalar.',
+    fi: ['Qalin ramkali ko‘zoynak', 'Flanel ko‘ylaklar', 'Kapishonli xudilar', 'Instagram retro estetikasi'],
+  },
+  {
+    y: 2011, tag: 'Afrosiyob va Mustaqillik — 20', hl: '“Afrosiyob” tezyurar poyezdi va 7 milliard inson', pop: '7,02 mlrd',
+    ld: ['8-oktabr', 'ozbekiston', '“Afrosiyob” tezyurar poyezdi ilk qatnovini boshladi', 'Toshkent–Samarqand yo‘nalishida soatiga 250 km tezlikda yuradigan Markaziy Osiyodagi ilk tezyurar poyezd ishga tushdi! Shu yili O‘zbekiston mustaqilligining 20 yilligi keng nishonlandi.'],
+    ev: [
+      ['31-oktabr', 'jahon', 'Yer aholisi 7 milliardga yetdi', 'Sayyoramiz atigi 12 yil ichida yana 1 milliard kishiga ko‘paydi.'],
+      ['Yanvar', 'sport', 'O‘zbekiston Osiyo Kubogida 4-o‘rin', 'Qatarda futbol terma jamoamiz tarixidagi eng yaxshi natijani qayd etib yarim finalga chiqdi!'],
+      ['4-oktabr', 'fan', 'Siri ovozli yordamchisi va iPhone 4s', 'Smartfonlar bilan ovoz orqali gaplashish davri boshlandi.'],
+      ['11-mart', 'jahon', 'Yaponiyada zilzila va sunami', 'Butun dunyo yapon xalqining matonati va tartib-intizomiga tan berdi.'],
+    ],
+    sg: [
+      ['Rolling in the Deep', 'Adele', 'Jahon', 'Soul-pop', '6 ta Gremmi mukofotini olgan yilning eng kuchli qo‘shig‘i!'],
+      ['Party Rock Anthem', 'LMFAO', 'Jahon', 'Elektro-pop', 'Butun dunyoda raqs trendiga aylangan quvnoq xit.'],
+      ['Qirmizi olma / Aylanaman', 'Ozodbek Nazarbekov / Ulug‘bek Rahmatullayev', "O'zbekiston", 'Pop', 'O‘zbekistondagi eng mashhur taronalar.'],
+    ],
+    sc: [
+      ['Harry Potter and the Deathly Hallows 2 / Intouchables (1+1)', 'Devid Yeyts / O. Nakash', 'film', 'Fentezi / Drama', '“1+1” (Daxlsizlar) do‘stlik haqidagi eng sevimli filmga aylandi.'],
+      ['Game of Thrones (Taxtlar o‘yini)', 'HBO', 'serial', 'Fentezi', '17-aprelda boshlanib, o‘n yillikning eng shov-shuvli serialiga aylandi!'],
+      ['Kechikkan hayot / Aldangan ayol', 'Ayub Shahobiddinov / Hilol Nasimov', 'ozbek', 'Drama', 'Jiddiy ijtimoiy va insoniy mavzudagi o‘zbek filmlari.'],
+    ],
+    pr: [
+      ['Xalq so‘zi', "O'zbekiston", 'Toshkentdan Samarqandga atigi 2 soatda: “Afrosiyob” yo‘lda!', 'Alisher Navoiy nomidagi O‘zbekiston Milliy kutubxonasining yangi binosi ham ochildi!'],
+      ['The New York Times', 'Jahon', 'Yer aholisi 7 milliard kishilik marraga yetdi', 'Insoniyat kelajagi va resurslar muhokama markazida.'],
+      ['The Guardian', 'Jahon', 'Qoramol vabosi butunlay yo‘q qilindi', 'Chechakdan keyin tarixda to‘liq tugatilgan ikkinchi kasallik.'],
+    ],
+    q: ['Kitob — insonni vaqt va makondan olib o‘tuvchi eng tezkor vositadir.', 'Milliy kutubxona ochilishidan'],
+    cb: [
+      ['Adele', 'Xonanda', 'Jahon', '60-yillar uslubidagi baland soch, qora ko‘z chizig‘i va qora libos.', '“21” albomi bilan asrning eng ko‘p sotilgan albomini yaratdi.'],
+      ['Server Djeparov', 'Futbolchi', "O'zbekiston", '8-raqamli terma jamoa libosi va sardorlik bog‘ichi.', 'Ikkinchi bor Osiyoning eng yaxshi futbolchisi deb topildi!'],
+      ['Munisa Rizayeva', 'Xonanda', "O'zbekiston", 'Yorqin zamonaviy sahna uslubi va kuchli ovoz.', 'Yangi yorqin yulduz sifatida o‘zbek estradasiga kirdi.'],
+    ],
+    ec: ['625 000 so‘m', '$3 550 / oy', '1 715 so‘m', '600 so‘m', '1 600 so‘m / l', '16 000 so‘m / kg', '6 000 so‘m', '500 so‘m', 1041, 390, '2011-yil — Kichik biznes va xususiy tadbirkorlik yili.'],
+    lw: [
+      ['“Kichik biznes va xususiy tadbirkorlik yili” dasturi', "O'zbekiston", 'Tadbirkorlar uchun soliq va kredit yengilliklari kengaytirildi.'],
+      ['Alisher Navoiy nomidagi Milliy kutubxona yangi binosini ochish', "O'zbekiston", 'Zamonaviy raqamli va bosma axborot markazi ishga tushdi.'],
+    ],
+    gd: 'Toshkentda muhtasham Alisher Navoiy Milliy kutubxonasi ochilib, har kuni minglab talabalarning eng sevimli bilim maskaniga aylandi.',
+    fn: 'Minimalist “color-block” (yorqin ikki rang uyg‘unligi), “ombre” sochlar va klassik oksford tuflilar.',
+    fi: ['Color-block liboslar', 'Klassik trench paltolar', 'Oksford tuflilar', 'Teri ryukzaklar'],
+  },
+  {
+    y: 2012, tag: 'Mars va London', hl: 'Curiosity Marsga qo‘ndi va London Olimpiadasi', pop: '7,10 mlrd',
+    ld: ['6-avgust', 'fan', '“Curiosity” roveri Marsga muvaffaqiyatli qo‘ndi', 'Avtomobil kattaligidagi ushbu laboratoriya Qizil sayyorada qadimda hayot uchun qulay sharoit bo‘lganini isbotladi. 4-iyulda esa olimlar mashhur Xiggs bozonini kashf etdi!'],
+    ev: [
+      ['27-iyul', 'sport', 'London Yozgi Olimpiadasi', 'O‘zbekistondan Rishod Sobirov, Abbos Atoyev, Soslan Tigiyev va Artur Taymazov medallar olib keldi.'],
+      ['15-iyul', 'jahon', '“Gangnam Style” klipi chiqdi', 'YouTubeda tarixda ilk bor 1 milliard ko‘rishdan oshgan video!'],
+      ['1-iyul', 'sport', 'Ispaniya Yevropa chempioni', 'Ketma-ket uchta yirik turnirni yutgan ilk terma jamoa.'],
+      ['28-iyun', 'fan', 'CRISPR-Cas9 gen tahrirlash', 'Tibbiyotda inqilob qilgan va keyin Nobel olgan kashfiyot e’lon qilindi.'],
+    ],
+    sg: [
+      ['Gangnam Style', 'PSY', 'Jahon', 'K-pop', 'K-popni butun sayyoraga tanitgan tarixiy fenomen.'],
+      ['Somebody That I Used to Know', 'Gotye', 'Jahon', 'Indi-pop', 'Yilning eng ko‘p sotilgan qo‘shig‘i va Gremmi sovrindori.'],
+      ['O‘zbekistonim / Yomg‘ir', 'Lola / Rayhon / Benom', "O'zbekiston", 'Pop', '“Benom” guruhi lirik qo‘shiqlari bilan mashhurlikka erishdi.'],
+    ],
+    sc: [
+      ['The Avengers (Qasoskorlar)', 'Joss Uidon', 'film', 'Superqahramon', 'Ilk bor barcha Marvel qahramonlarini birlashtirgan blokbaster.'],
+      ['Gravity Falls', 'Aleks Xirsh', 'serial', 'Animatsiya', 'Sirli va quvnoq eng sevimli zamonaviy multserial.'],
+      ['Super qaynona / Parizod', 'Javlon Shodmonov / Ayub Shahobiddinov', 'ozbek', 'Komediya / Drama', '“Parizod” xalqaro festivallarda O‘zbekistonni munosib tanitdi.'],
+    ],
+    pr: [
+      ['The New York Times', 'Jahon', 'Xiggs bozoni kashf etildi!', 'Fiziklar 50 yil davomida izlagan zarrachani topdi.'],
+      ['The Guardian', 'Jahon', 'Curiosity Marsdan ilk rangli suratlarni yubordi', 'Qo‘nish jarayoni “yettilik daqiqalik hayajon” deb ataldi.'],
+      ['Xalq so‘zi', "O'zbekiston", '2012-yil — Mustahkam oila yili', 'Yosh oilalarga uy-joy va imtiyozli kreditlar ajratildi.'],
+    ],
+    q: ['Ilm-fan chegarasi yo‘q — biz koinotning sirlarini birgalikda ochyapmiz.', 'CERN 2012 bayonotidan'],
+    cb: [
+      ['PSY', 'Xonanda', 'Jahon', 'Moviy smoking, kapalak galstuk va dumaloq ko‘zoynak.', '1 milliard ko‘rish bilan YouTube hisoblagichini buzdi.'],
+      ['Rishod Sobirov', 'Dzyudochi', "O'zbekiston", 'Oq kimono va qat’iy, sokin sportchi qiyofasi.', 'Ikki karra Jahon chempioni va Olimpiada sovrindori.'],
+      ['Jennifer Lawrence', 'Aktrisa', 'Jahon', 'O‘rilgan soch, qora kurtka va kamon.', '“Ochlik o‘yinlari” va Oskar mukofoti bilan porladi.'],
+    ],
+    ec: ['740 000 so‘m', '$3 650 / oy', '1 885 so‘m', '600 so‘m', '1 600 so‘m / l', '18 000 so‘m / kg', '8 000 so‘m', '600 so‘m', 1233, 462, '2012-yil — Mustahkam oila yili.'],
+    lw: [
+      ['“Oilaviy tadbirkorlik to‘g‘risida”gi qonun', "O'zbekiston", 'Oilaviy biznes yuritish uchun sodda va qulay huquqiy sharoit yaratildi.'],
+      ['“Mustahkam oila yili” davlat dasturi', "O'zbekiston", 'Yosh oilalarni uy-joy bilan qo‘llab-quvvatlash kengaytirildi.'],
+    ],
+    gd: 'CRISPR-Cas9 kashfiyoti kelajakda o‘roqsimon anemiya va boshqa irsiy kasalliklarni butunlay davolashga yo‘l ochdi.',
+    fn: '“Peplum” ko‘ylaklar, metallik krossovkalar, “fade” erkaklar soch turmagi va tartibli soqol.',
+    fi: ['Teri kurtkalar (kosuxa)', '“Fade” soch turmagi', 'Katta jun sharflar', 'Klassik Chelsea etiklar'],
+  },
+  {
+    y: 2013, tag: 'Telegram tug‘ilishi', hl: 'Telegram messenjeri, “Muz yurak” va PS4', pop: '7,19 mlrd',
+    ld: ['14-avgust', 'fan', 'Telegram messenjeri ishga tushdi', 'O‘zbekistonda eng mashhur aloqa, yangilik va biznes platformasiga aylangan Telegram ilovasi ilk bor taqdim etildi! Shu yili “Frozen” (Muz yurak) multfilmi ham butun dunyoni zabt etdi.'],
+    ev: [
+      ['15-noyabr', 'fan', 'PlayStation 4 va Xbox One', 'Yangi avlod o‘yin konsollari sotuvga chiqdi.'],
+      ['17-sentabr', 'fan', 'GTA V chiqdi', '3 kunda 1 milliard dollar ishlab tarixdagi eng tez sotilgan media mahsulot bo‘ldi.'],
+      ['Oktabr', 'ozbekiston', 'Toshkentda “Bunyodkor” stadioni va zamonaviy inshootlar', '34 ming o‘rinli zamonaviy stadion xalqaro o‘yinlarni qabul qildi.'],
+      ['12-sentabr', 'fan', '“Voyajer-1” yulduzlararo fazoga chiqdi', 'Inson qo‘li bilan yasalgan ilk apparat Quyosh tizimini tark etdi.'],
+    ],
+    sg: [
+      ['Get Lucky', 'Daft Punk', 'Jahon', 'Disko-fank', 'Yilning eng yaxshi yozuvi uchun Gremmi olgan retro xit.'],
+      ['Let It Go', 'Idina Menzel', 'Jahon', 'Myuzikl', 'Har bir bola yoddan biladigan “Muz yurak” qo‘shig‘i.'],
+      ['Jonim / Meni sev', 'Shahzoda / Shohruxxon / Lola', "O'zbekiston", 'Pop', 'O‘zbek estradasining eng sevimli xitlari.'],
+    ],
+    sc: [
+      ['Frozen (Muz yurak) / Gravity', 'Disney / Alfonso Kuaron', 'film', 'Animatsiya / Fantastika', '“Gravity” 7 ta Oskar, “Frozen” esa 1,28 mlrd dollar yig‘di.'],
+      ['Peaky Blinders / Rick and Morty', 'BBC / Adult Swim', 'serial', 'Drama / Animatsiya', '2010-yillarning eng mashhur ikki seriali boshlandi!'],
+      ['Geolog / “Sariq devni minib” (yangi)', 'Dilmurod Masaidov / O‘zbekfilm', 'ozbek', 'Sarguzasht / Drama', 'O‘zbek kinosida yangi mavzular.'],
+    ],
+    pr: [
+      ['The New York Times', 'Jahon', '“Voyajer-1” yulduzlararo fazoda: insoniyatning yangi chegarasi', '36 yillik sayohatdan so‘ng Quyosh tizimi ortda qoldi.'],
+      ['Xalq so‘zi', "O'zbekiston", '2013-yil — Obod turmush yili', 'Hududlarda ichimlik suvi, yo‘llar va bog‘lar yaxshilandi.'],
+      ['The Guardian', 'Jahon', 'O‘zbekistonlik shaxmatchi va sportchilar Osiyo arenalarida', 'Yosh sportchilar yangi g‘alabalarga erishmoqda.'],
+    ],
+    q: ['Yaxshi ko‘rgan insonlaring uchun ba’zan erishga ham arziydi.', '“Muz yurak” filmidan'],
+    cb: [
+      ['Malala Yousafzai', 'Ta’lim faoli', 'Jahon', 'Rangli milliy ro‘mol va ishonchli, jasur nigoh.', 'BMT minbarida barcha bolalar ta’limi uchun nutq so‘zladi.'],
+      ['Daft Punk', 'Musiqiy duet', 'Jahon', 'Tilla va kumush robot shlemlari hamda qora smoking.', '5 ta Gremmi mukofotini qo‘lga kiritdi.'],
+      ['Shohruxxon', 'Xonanda', "O'zbekiston", 'Zamonaviy klassik kostyum va jozibali sahna qiyofasi.', 'Eng mashhur o‘zbek pop xonandalaridan biri.'],
+    ],
+    ec: ['885 000 so‘m', '$3 750 / oy', '2 095 so‘m', '600 so‘m', '1 800 so‘m / l', '20 000 so‘m / kg', '10 000 so‘m', '700 so‘m', 1475, 491, '2013-yil — Obod turmush yili.'],
+    lw: [
+      ['“Ekologik nazorat to‘g‘risida”gi qonun', "O'zbekiston", 'Atrof-muhitni muhofaza qilishda jamoatchilik nazorati kuchaytirildi.'],
+      ['“Obod turmush yili” dasturi', "O'zbekiston", 'Aholi farovonligi va uy-joy sharoitini yaxshilashga qaratildi.'],
+    ],
+    gd: 'Malala Yusufzay BMTda “Bitta bola, bitta ustoz, bitta kitob va bitta ruchka dunyoni o‘zgartira oladi” degan nutqi bilan millionlarni ilhomlantirdi.',
+    fn: 'Minimalist “normcore” uslubi: oddiy oq futbolka, to‘g‘ri jinsi, bomber kurtka va sport krossovkalar.',
+    fi: ['Minimalist oq krossovkalar', 'Bomber kurtkalar', 'Keng jun paltolar', 'Tvid kepkalar'],
+  },
+  {
+    y: 2014, tag: 'Interstellar va “Minor”', hl: '“Minor” masjidi, “Interstellar” va kometaga qo‘nish', pop: '7,27 mlrd',
+    ld: ['1-oktabr', 'ozbekiston', 'Toshkentda muhtasham “Minor” masjidi ochildi', 'Anhor kanali bo‘yida oq marmardan qurilgan va moviy gumbazli “Minor” masjidi poytaxtning eng go‘zal zamonaviy inshootiga aylandi. 12-noyabrda esa “Filae” zondi ilk bor kometaga qo‘ndi!'],
+    ev: [
+      ['13-iyul', 'sport', 'Germaniya to‘rtinchi bor Jahon chempioni', 'Braziliyada Mario Gyotse goli bilan Germaniya Argentinani 1:0 yengdi.'],
+      ['7-fevral', 'sport', 'Sochi Qishki Olimpiadasi', 'Yangi texnologik ochilish marosimi bilan yodda qoldi.'],
+      ['Avgust', 'jahon', '“Ice Bucket Challenge” xayriyasi', 'Butun dunyoda millionlab odamlar qatnashib, ALS tadqiqotlari uchun 115 mln dollar yig‘di!'],
+      ['Sentabr', 'ozbekiston', 'Incheon Osiyo o‘yinlari', 'O‘zbekiston 9 oltin, 14 kumush va 22 bronza — jami 45 ta medal oldi!'],
+    ],
+    sg: [
+      ['Happy', 'Pharrell Williams', 'Jahon', 'Soul-pop', 'Yilning eng quvnoq va barcha davlatlarda yangragan qo‘shig‘i.'],
+      ['Uptown Funk', 'Mark Ronson & Bruno Mars', 'Jahon', 'Fank-pop', '14 hafta 1-o‘rinda turgan retro-zamonaviy xit.'],
+      ['Yor-yor / Yolg‘izim', 'Ulug‘bek Rahmatullayev / Sardor Rahimxon', "O'zbekiston", 'Pop', 'O‘zbek estradasining eng sevimli taronalari.'],
+    ],
+    sc: [
+      ['Interstellar', 'Kristofer Nolan', 'film', 'Ilmiy fantastika', 'Koinot, vaqt va ota-qiz mehri haqidagi buyuk film.'],
+      ['True Detective / Fargo', 'HBO / FX', 'serial', 'Detektiv-drama', 'Zamonaviy antologiya seriallarining eng yuksak namunasi.'],
+      ['Kuzda gullagan daraxt / “Sotqin”', 'O‘zbekfilm', 'ozbek', 'Drama', '2014-yilgi jiddiy o‘zbek kino asarlari.'],
+    ],
+    pr: [
+      ['Xalq so‘zi', "O'zbekiston", 'Anhor bo‘yida oq marmarli “Minor” masjidi ochildi', 'Qurbon hayiti arafasida xalqimizga muhtasham tuhfa.'],
+      ['The Guardian', 'Jahon', '“Rosetta” missiyasi: insoniyat ilk bor kometaga qo‘ndi!', '510 million km uzoqlikda aql bovar qilmas aniqlik.'],
+      ['The New York Times', 'Jahon', 'Malala Yusufzay 17 yoshida Nobel tinchlik mukofotini oldi', 'Tarixdagi eng yosh Nobel laureati!'],
+    ],
+    q: ['Sevgi — vaqt va makon chegaralarini kesib o‘ta oladigan yagona kuchdir.', '“Interstellar” filmidan'],
+    cb: [
+      ['Pharrell Williams', 'Musiqachi', 'Jahon', 'Katta jigarrang shlyapa, qizil kurtka va tabassum.', '“Happy” bilan butun dunyoni raqsga tushirdi.'],
+      ['Matthew McConaughey', 'Aktyor', 'Jahon', 'Oskar mukofoti va “Interstellar”dagi Kuper obrazi.', 'Faoliyatining eng yuqori cho‘qqisiga chiqdi.'],
+      ['Gulsanam Mamazoitova', 'Xonanda', "O'zbekiston", 'Milliy atlas liboslar va kuchli, jonli ovoz.', 'O‘zbek xalq artistining yorqin konsert mavsumi.'],
+    ],
+    ec: ['1 010 000 so‘m', '$3 880 / oy', '2 310 so‘m', '600 so‘m', '2 005 so‘m / l', '23 000 so‘m / kg', '12 000 so‘m', '800 so‘m', 1683, 503, 'O‘rtacha oylik ilk bor 1 million so‘mdan oshdi!'],
+    lw: [
+      ['“Jismoniy va yuridik shaxslarning murojaatlari to‘g‘risida”gi qonun', "O'zbekiston", 'Fuqarolar murojaatlarini ko‘rib chiqish tartibi mustahkamlandi.'],
+      ['“Sog‘lom bola yili” davlat dasturi', "O'zbekiston", 'Bolalar bog‘chalari va tibbiy ko‘riklar kengaytirildi.'],
+    ],
+    gd: '“Ice Bucket Challenge” 115 million dollar yig‘ib, ALS kasalligi bilan bog‘liq yangi genni kashf etishga yordam berdi.',
+    fn: '“Athleisure” (kundalik sport uslubi): krossovka + klassik palto, Adidas Stan Smith va minimalizm.',
+    fi: ['Adidas Stan Smith krossovkasi', 'Palto va xudi uyg‘unligi', 'Keng kulot shimlar', 'Minimalist ryukzaklar'],
+  },
+  {
+    y: 2015, tag: 'Parij kelishuvi va Pluto', hl: 'Parij iqlim kelishuvi va Plutonning yuragi', pop: '7,36 mlrd',
+    ld: ['12-dekabr', 'jahon', 'Tarixiy Parij iqlim kelishuvi imzolandi', '196 mamlakat sayyora harorati ko‘tarilishini cheklash va toza energiyaga o‘tish bo‘yicha kelishib oldi. 14-iyulda esa New Horizons zondi Pluton yuzasidagi ulkan “yurak” shaklini suratga oldi!'],
+    ev: [
+      ['21-dekabr', 'fan', 'SpaceX Falcon 9 raketasi vertikal qayta qo‘ndi', 'Kosmik parvozlar narxini keskin kamaytirgan tarixiy yutuq.'],
+      ['25-sentabr', 'jahon', 'BMT Barqaror rivojlanish maqsadlari (2030)', '17 ta global ezgu maqsad (ta’lim, toza suv, tinchlik) qabul qilindi.'],
+      ['Fevral', 'ozbekiston', '“Keksalarni e’zozlash yili”', 'Urush va mehnat faxriylariga bepul sanatoriy va alohida e’tibor ko‘rsatildi.'],
+      ['14-sentabr', 'fan', 'Gravitatsiya to‘lqinlari ilk bor qayd etildi', 'Eynshteynning 100 yil oldingi bashorati tasdiqlandi!'],
+    ],
+    sg: [
+      ['See You Again', 'Wiz Khalifa & Charlie Puth', 'Jahon', 'Pop-rep', 'Do‘stlik va xotira haqidagi eng ta’sirli qo‘shiq.'],
+      ['Hello', 'Adele', 'Jahon', 'Soul-pop', 'Birinchi haftada 3,38 million albom sotilib rekord o‘rnatildi.'],
+      ['Yig‘lama / Dardim', 'Bahrom Nazarov / Ozodbek Nazarbekov', "O'zbekiston", 'Estrada', '2015-yilning eng sevimli milliy estrada xitlari.'],
+    ],
+    sc: [
+      ['Inside Out (Boshqotirma) / Mad Max: Fury Road', 'Pixar / Jorj Miller', 'film', 'Animatsiya / Jangari', 'Inson tuyg‘ulari haqidagi eng aqlli va sevimli multfilm.'],
+      ['Better Call Saul / Narcos', 'AMC / Netflix', 'serial', 'Drama', 'Striming seriallarining yangi yuqori standarti.'],
+      ['Baron (tayyorgarlik) / “Majnun”', 'Rustam Sa’diyev / Jahongir Ahmedov', 'ozbek', 'Drama / Jangari', '“Baron” o‘zbek kinosida yangi texnik darajani ko‘rsatishga tayyorlanayotgan edi.'],
+    ],
+    pr: [
+      ['Le Monde', 'Jahon', '196 davlat Parijda sayyora kelajagi uchun kelishdi', 'Tarixdagi eng keng qamrovli ekologik bitim.'],
+      ['The New York Times', 'Jahon', 'Pluton bizga “yurak” bilan salom yo‘lladi', 'New Horizons 9 yillik parvozdan so‘ng tiniq suratlarni uzatdi.'],
+      ['Xalq so‘zi', "O'zbekiston", '“Afrosiyob” Qarshi shahrigacha yetib bordi!', 'Tezyurar temiryo‘l tarmog‘i kengaymoqda.'],
+    ],
+    q: ['Pluton qanchalik uzoq va sovuq bo‘lmasin, uning ham yuragi bor ekan.', 'NASA 2015 izohi'],
+    cb: [
+      ['Adele', 'Xonanda', 'Jahon', 'Mo‘ynali palto, klassik makiyaj va qudratli ovoz.', '“Hello” bilan barcha rekordlarni yangiladi.'],
+      ['Elon Musk', 'Muhandis', 'Jahon', 'Qora charm kurtka va raketa qo‘nishini kutayotgan nigoh.', 'SpaceX ilk bor orbital raketani qayta qo‘ndirdi.'],
+      ['Shahzoda', 'Xonanda', "O'zbekiston", 'Nafis zamonaviy uslub va mayin pop ovoz.', '“Xirmon” va xalqaro duetlari bilan mashhur edi.'],
+    ],
+    ec: ['1 170 000 so‘m', '$4 000 / oy', '2 570 so‘m', '650 so‘m', '2 075 so‘m / l', '25 000 so‘m / kg', '15 000 so‘m', '1 000 so‘m', 1800, 563, '2015-yil — Keksalarni e’zozlash yili.'],
+    lw: [
+      ['Parij iqlim kelishuvi (12-dekabr)', 'Jahon', 'Global isishni 1,5–2°C dan oshirmaslik maqsadi qo‘yildi.'],
+      ['“Jismoniy tarbiya va sport to‘g‘risida”gi yangi qonun', "O'zbekiston", 'Ommaviy sport va yoshlar jamoalarini qo‘llab-quvvatlash kuchaytirildi.'],
+    ],
+    gd: 'SpaceXning qayta qo‘nuvchi raketasi va Parij iqlim kelishuvi insoniyatning barqaror kelajagiga ulkan qadam bo‘ldi.',
+    fn: 'Zamsh kurtkalar, “oversize” paltolar, Apple Watch aqlli soati va 70-yillar retro qaytishi.',
+    fi: ['Apple Watch (ilk avlod)', 'Zamsh yubka va kurtka', 'Keng poychali jinsi', 'Oq klassik krossovkalar'],
+  },
+];
+
+export const YEARS_2005_2015: RawYearRecord[] = RAW.map(expandYear);

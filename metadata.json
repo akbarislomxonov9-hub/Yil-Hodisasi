@@ -1,0 +1,6 @@
+{
+  "name": "Vaqt Solnomasi",
+  "description": "Tug'ilgan kuningiz va yilingizdagi tarixiy hodisalar, gazeta xabarlari, mashhur qo'shiqlar, kino va seriallar, tungi osmon xaritasi, oylik maosh, qonunlar va moda trendlari solnomasi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

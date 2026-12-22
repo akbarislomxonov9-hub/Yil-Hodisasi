@@ -1,0 +1,438 @@
+import type { RawYearRecord } from './types';
+import { expandYear } from './years1950_1979';
+
+type CompactYear = Parameters<typeof expandYear>[0];
+
+const RAW: CompactYear[] = [
+  {
+    y: 2016, tag: 'Rio oltinlari', hl: 'Rio Olimpiadasida 13 ta medal va yangi bosqich', pop: '7,44 mlrd',
+    ld: ['21-avgust', 'sport', 'O‘zbekiston Rio Olimpiadasida tarixiy 13 ta medal oldi!', 'Hasanboy Do‘smatov, Shaxobiddin Zoirov, Fazliddin G‘oyibnazarov va Ruslan Nurudinov (oltin!) boshchiligida O‘zbekiston boks bo‘yicha dunyoda 1-o‘rinni, umumjamoa hisobida esa 21-o‘rinni egalladi!'],
+    ev: [
+      ['2-sentabr', 'ozbekiston', 'O‘zbekistonda yangi tarixiy davr boshlanishi', 'Birinchi Prezident Islom Karimov xotirasiga hurmat bajo keltirildi; 4-dekabrda Shavkat Mirziyoyev Prezident etib saylandi.'],
+      ['10-iyul', 'sport', 'Portugaliya Yevropa chempioni', 'Krishtianu Ronaldu jamoasi Parijda Fransiyani 1:0 yengib ilk bor chempion bo‘ldi.'],
+      ['Iyul', 'fan', 'Pokémon Go butun dunyoni ko‘chaga olib chiqdi', 'Kengaytirilgan reallik (AR) o‘yini 500 million marta yuklab olindi.'],
+      ['Avgust', 'ozbekiston', 'Qamchiq dovoni orqali Angren–Pop temiryo‘li', '19,2 km uzunlikdagi Markaziy Osiyodagi eng uzun tunnel ochildi!'],
+    ],
+    sg: [
+      ['One Dance', 'Drake', 'Jahon', 'Afropop', 'Spotifyda ilk bor 1 milliard marta tinglangan qo‘shiq!'],
+      ['Closer', 'The Chainsmokers & Halsey', 'Jahon', 'Elektro-pop', 'Yilning eng uzoq vaqt birinchi o‘rinda turgan xiti.'],
+      ['Yolg‘on / Dardim', 'Jahongir Otajonov / Shohruxxon / Lola', "O'zbekiston", 'Pop', 'O‘zbek estradasining eng mashhur taronalari.'],
+    ],
+    sc: [
+      ['La La Land / Zootopia', 'Demyen Shazell / Disney', 'film', 'Myuzikl / Animatsiya', '“La La Land” 6 ta Oskar mukofotiga sazovor bo‘ldi.'],
+      ['Stranger Things', 'Netflix', 'serial', 'Fantastika', '15-iyulda boshlanib, 80-yillar nostalgiyasini butun dunyoga qaytardi!'],
+      ['Baron', 'Rustam Sa’diyev', 'ozbek', 'Jangari-drama', 'Ulug‘bek Qodirov ishtirokidagi eng yirik byudjetli zamonaviy o‘zbek filmi!'],
+    ],
+    pr: [
+      ['Xalq so‘zi', "O'zbekiston", 'BOKSDA DUNYODA BIRINCHI! O‘zbekiston Riodan 13 medal bilan qaytdi', '4 oltin, 2 kumush, 7 bronza — mustaqillik tarixidagi rekord!'],
+      ['Xalq so‘zi', "O'zbekiston", '“Afrosiyob” Buxorogacha yetib bordi', 'Angren–Pop temiryo‘li Farg‘ona vodiysini poytaxt bilan bog‘ladi.'],
+      ['The Guardian', 'Jahon', 'AlphaGo Go o‘yinida jahon chempionini mag‘lub etdi', 'Sun’iy intellekt rivojidagi eng muhim burilish nuqtasi.'],
+    ],
+    q: ['Bu g‘alaba — o‘zbek sporti va yoshlarining cheksiz qudrati isbotidir.', 'Rio-2016 chempionlari'],
+    cb: [
+      ['Hasanboy Do‘smatov', 'Bokschi', "O'zbekiston", 'Olimpiada oltin medali va nufuzli Vel Barker kubogi.', 'Rio Olimpiadasining eng texnik bokschisi deb topildi!'],
+      ['Ruslan Nurudinov', 'Og‘ir atletikachi', "O'zbekiston", 'Shtanga, Olimpiada rekordi va quvonch ko‘z yoshlari.', 'Og‘ir atletikada ilk o‘zbek Olimpiada chempioni bo‘ldi!'],
+      ['Cristiano Ronaldo', 'Futbolchi', 'Jahon', '7-raqamli libos va Yevro-2016 kubogi.', 'To‘rtinchi “Oltin to‘p” mukofotini qo‘lga kiritdi.'],
+    ],
+    ec: ['1 290 000 so‘m', '$4 100 / oy', '2 965 so‘m (rasmiy)', '650 so‘m', '2 800 so‘m / l', '28 000 so‘m / kg', '18 000 so‘m', '1 200 so‘m', 1984, 460, '2016-yil — Sog‘lom ona va bola yili.'],
+    lw: [
+      ['“Yoshlarga oid davlat siyosati to‘g‘risida”gi yangi qonun', "O'zbekiston", '14-sentabrda qabul qilinib, yoshlar huquqlari va imkoniyatlari kengaytirildi.'],
+      ['Parij iqlim kelishuvining kuchga kirishi (4-noyabr)', 'Jahon', 'Kutilganidan 4 yil oldin rasman amalga kirdi.'],
+    ],
+    gd: 'Angren–Pop temiryo‘lining ochilishi millionlab vodiy aholisining poytaxtga xavfsiz va tez qatnovini ta’minladi.',
+    fn: '80-yillar qaytishi, Apple AirPods simsiz quloqchinlari, baxmal kiyimlar va bomber kurtkalar.',
+    fi: ['Apple AirPods', 'Bomber kurtkalar', 'Oq klassik futbolka', 'Yorqin baxmal detallar'],
+  },
+  {
+    y: 2017, tag: 'Ochiqlik va islohotlar', hl: 'Valyuta erkinlashuvi, Harakatlar strategiyasi va Despacito', pop: '7,52 mlrd',
+    ld: ['5-sentabr', 'ozbekiston', 'O‘zbekistonda valyuta bozori erkinlashtirildi', 'Tarixiy islohot natijasida banklarda chet el valyutasini rasman erkin ayirboshlash yo‘lga qo‘yildi. 2017–2021-yillarga mo‘ljallangan Harakatlar strategiyasi va 11 yillik maktab ta’limi qayta tiklandi.'],
+    ev: [
+      ['12-yanvar', 'jahon', '“Despacito” klipi chiqdi', 'Ispan tilidagi qo‘shiq YouTubeda milliardlab ko‘rish bilan jahon rekordini o‘rnatdi.'],
+      ['3-noyabr', 'fan', 'Apple iPhone X', 'Uy tugmasisiz to‘liq ekran va Face ID davrini boshladi.'],
+      ['19-oktabr', 'fan', 'Ilk yulduzlararo obyekt — “Oumuamua”', 'Boshqa yulduz tizimidan kelgan ilk kosmik jism kuzatildi.'],
+      ['Yil davomida', 'ozbekiston', 'Qo‘shni davlatlar bilan chegaralar ochildi', 'Markaziy Osiyoda do‘stlik, savdo va oilaviy bordi-keldi yangi bosqichga chiqdi.'],
+    ],
+    sg: [
+      ['Shape of You', 'Ed Sheeran', 'Jahon', 'Pop', 'Spotify tarixida eng ko‘p tinglangan qo‘shiqlardan biri.'],
+      ['Despacito', 'Luis Fonsi & Daddy Yankee', 'Jahon', 'Reggeton-pop', 'Butun sayyorada yod bo‘lib ketgan yozgi xit.'],
+      ['Qaddi baland / Qaro ko‘zim', 'Jahongir Otajonov / Janob Rasul', "O'zbekiston", 'Pop', 'O‘zbekistonda eng ko‘p tinglangan quvnoq qo‘shiqlar!'],
+    ],
+    sc: [
+      ['Coco (Koko siri) / Wonder Woman', 'Pixar / Petti Jenkins', 'film', 'Animatsiya / Fentezi', 'Oila va ajdodlar xotirasi haqidagi eng ta’sirli multfilm.'],
+      ['Money Heist (Qog‘oz uy) / Dark', 'Netflix', 'serial', 'Triller / Fantastika', 'Ingliz tilida bo‘lmagan seriallarning global mashhurligini boshladi!'],
+      ['Ishq / “Kulba”', 'O‘zbekfilm', 'ozbek', 'Drama', 'Milliy kinoni yangilash islohotlari boshlandi.'],
+    ],
+    pr: [
+      ['Xalq so‘zi', "O'zbekiston", '5-sentabrdan banklarda valyuta erkin ayirboshlanmoqda', 'So‘mning bozor kursi joriy etilib, xalqaro savdo va turizmga yo‘l ochildi.'],
+      ['Xalq so‘zi', "O'zbekiston", '11 yillik maktab ta’limi qayta tiklandi', 'Ota-onalar va o‘quvchilarning keng qo‘llab-quvvatlashi bilan yangi o‘quv yili boshlandi.'],
+      ['The New York Times', 'Jahon', 'Google tadqiqotchilari “Transformer” arxitekturasini e’lon qildi', 'Zamonaviy sun’iy intellekt inqilobiga asos solgan ilmiy maqola!'],
+    ],
+    q: ['Xalq davlat idoralariga emas, davlat idoralari xalqimizga xizmat qilishi kerak.', '2017-yil — Xalq bilan muloqot yili'],
+    cb: [
+      ['Ed Sheeran', 'Xonanda', 'Jahon', 'Malla soch, oddiy futbolka va kichik akustik gitara.', '“Divide” albomi bilan yilning eng yirik yulduzi.'],
+      ['BTS', 'Musiqiy guruh', 'Jahon', 'Zamonaviy koreys ko‘cha modasi va mukammal xoreografiya.', 'K-popni g‘arb sahnalariga olib chiqib tarix yozdi.'],
+      ['Ziyoda / Jahongir Otajonov', 'Xonandalar', "O'zbekiston", 'Yorqin zamonaviy sahna liboslari va jonli ijro.', 'Yilning eng mashhur qo‘shiqlarini taqdim etdi.'],
+    ],
+    ec: ['1 453 000 so‘m', '$4 220 / oy', '8 100 so‘m (bozor)', '1 000 so‘m', '3 800 so‘m / l', '35 000 so‘m / kg', '22 000 so‘m', '1 500 so‘m', 1453, 382, 'Valyuta islohoti tufayli rasmiy kurs bozor kursiga tenglashtirildi.'],
+    lw: [
+      ['2017–2021-yillar Harakatlar strategiyasi (7-fevral)', "O'zbekiston", 'Barcha sohalarda keng ko‘lamli ochiqlik va islohotlar dasturi.'],
+      ['“Korrupsiyaga qarshi kurashish to‘g‘risida”gi qonun', "O'zbekiston", '3-yanvarda imzolanib, shaffof boshqaruv asosini yaratdi.'],
+    ],
+    gd: 'O‘zbekiston va qo‘shni davlatlar o‘rtasidagi chegaralarning ochilishi yillar davomida ko‘rishmagan minglab qarindoshlarni birlashtirdi.',
+    fn: '“Dad sneakers” (qalin taglikli krossovkalar), bel sumkalari, “oversize” xudilar va minimalist bezaklar.',
+    fi: ['Qalin taglikli krossovkalar', 'Bel sumkalari (belt bag)', 'Oversize xudilar', 'Keng jinsi shimlar'],
+  },
+  {
+    y: 2018, tag: 'Fransiya va U-23 chempionligi', hl: 'O‘zbekiston U-23 — Osiyo chempioni va Fransiya oltini!', pop: '7,60 mlrd',
+    ld: ['27-yanvar', 'sport', 'O‘zbekiston U-23 terma jamoasi qor ostida Osiyo chempioni bo‘ldi!', 'Xitoyning Chanchjou shahrida kuchli qor yog‘ayotgan maydonda Andrey Sidorovning 119-daqiqadagi goli O‘zbekistonga Vyetnam ustidan 2:1 hisobida tarixiy g‘alabani keltirdi!'],
+    ev: [
+      ['15-iyul', 'sport', 'Fransiya ikkinchi bor Jahon chempioni', '19 yoshli Kilian Mbappe porlagan finalda Fransiya Xorvatiyani 4:2 yengdi.'],
+      ['Avgust', 'ozbekiston', 'Jakarta Osiyo o‘yinlarida 70 ta medal!', 'O‘zbekiston 21 oltin, 24 kumush va 25 bronza bilan tarixiy rekord o‘rnatdi!'],
+      ['2-avgust', 'fan', 'Apple ilk 1 trillion dollarlik kompaniya', 'Texnologiya sohasi jahon iqtisodiyotining yetakchisiga aylandi.'],
+      ['Sentabr', 'ozbekiston', 'Toshkentda “Tashkent City” va IT-Park g‘oyasi', 'Poytaxtda yirik zamonaviy qurilish va raqamli ta’lim loyihalari boshlandi.'],
+    ],
+    sg: [
+      ['God’s Plan', 'Drake', 'Jahon', 'Hip-hop', '11 hafta 1-o‘rinda turgan va xayriyaga bag‘ishlangan xit.'],
+      ['Shallow', 'Lady Gaga & Bradley Cooper', 'Jahon', 'Rok-ballada', 'Oskar va Gremmi olgan eng ta’sirli duet.'],
+      ['Meni sev / Yomg‘irlar', 'Benom / Via Marokand / Yulduz Usmonova', "O'zbekiston", 'Pop', 'O‘zbek yoshlarining eng sevimli taronalari.'],
+    ],
+    sc: [
+      ['Avengers: Infinity War / Spider-Verse', 'Marvel / Sony', 'film', 'Superqahramon', '“O‘rgimchak-odam: Olamlar aro” animatsiyada yangi inqilob qildi.'],
+      ['Succession / Cobra Kai', 'HBO / Netflix', 'serial', 'Drama / Jangari', '2018-yilning eng yuqori baholangan yangi seriallari.'],
+      ['Islomxo‘ja / Elparvar', 'Jahongir Ahmedov / Abduvohid G‘aniyev', 'ozbek', 'Tarixiy', 'Zamonaviy o‘zbek tarixiy kinosining yorqin namunalari!'],
+    ],
+    pr: [
+      ['Xalq so‘zi', "O'zbekiston", 'QOR OSTIDAGI QAHRAMONLIK! O‘zbekiston — Osiyo chempioni!', 'Minglab muxlislar yarim tunda chempionlarni aeroportda kutib oldi!'],
+      ['The Guardian', 'Jahon', 'Tailanddagi g‘ordan 12 bola va murabbiy qutqarildi', '18 kunlik xalqaro qutqaruv operatsiyasi baxtli yakunlandi.'],
+      ['Xalq so‘zi', "O'zbekiston", '1-sentabrdan turizm uchun elektron vizalar (E-VISA)', 'O‘zbekiston dunyo sayyohlari uchun yanada ochildi.'],
+    ],
+    q: ['Qor ham, sovuq ham yuragida yurt sha’ni yongan yigitlarni to‘xtata olmaydi.', 'Chanchjou-2018'],
+    cb: [
+      ['Kylian Mbappé', 'Futbolchi', 'Jahon', '10-raqamli Fransiya libosi va 19 yoshli chempion tabassumi.', 'Peledan keyin finalda gol urgan ilk o‘smir futbolchi!'],
+      ['Odil Ahmedov', 'Futbolchi', "O'zbekiston", '9-raqamli libos va jamoa sardori nigohi.', 'O‘zbek futbolining eng hurmatli yetakchisi va “Oltin to‘p” sovrindori.'],
+      ['Lady Gaga', 'Xonanda va aktrisa', 'Jahon', 'Tabiiy zamonaviy qiyofa va ulkan sahna mahorati.', '“Yulduz tug‘ildi” filmi bilan Oskar oldi.'],
+    ],
+    ec: ['1 822 000 so‘m', '$4 350 / oy', '8 070 so‘m', '1 200 so‘m', '4 000 so‘m / l', '42 000 so‘m / kg', '25 000 so‘m', '1 800 so‘m', 1518, 455, '2018-yil — Faol tadbirkorlik va innovatsion g‘oyalar yili.'],
+    lw: [
+      ['“Jamoatchilik nazorati to‘g‘risida”gi qonun', "O'zbekiston", 'Fuqarolar va OAVning davlat organlari ustidan nazorat huquqi mustahkamlandi.'],
+      ['Yevropa GDPR ma’lumotlarni himoyalash qonuni', 'Jahon', 'Internetda shaxsiy ma’lumotlar maxfiyligi bo‘yicha global standart.'],
+    ],
+    gd: 'Tailanddagi suv bosgan g‘ordan 12 nafar yosh futbolchini qutqarish uchun dunyoning eng yaxshi g‘avvoslari birlashib hammani tirik olib chiqdi.',
+    fn: 'Yorqin “streetwear” (ko‘cha modasi), kichik “Matritsa” ko‘zoynaklari, neytral bej paltolar va xudilar.',
+    fi: ['Bej rangli trench paltolar', 'Keng xudi va joggerlar', 'Kichik tor ko‘zoynaklar', 'Balenciaga/Nike uslubi krossovka'],
+  },
+  {
+    y: 2019, tag: 'Qora tuynuk surati', hl: 'Qora tuynukning ilk surati, IT-Park va Humo Arena', pop: '7,68 mlrd',
+    ld: ['10-aprel', 'fan', 'Insoniyat ilk bor Qora tuynukni suratga oldi!', 'Event Horizon Telescope loyihasi doirasida dunyodagi 8 ta radioteleskop birlashib, 55 million yorug‘lik yili uzoqlikdagi M87 galaktikasi markazidagi ulkan qora tuynuk soyasini tasvirga tushirdi.'],
+    ev: [
+      ['15-mart', 'ozbekiston', 'Toshkentda “Humo Arena” ochildi', '12 500 o‘rinli zamonaviy muz saroyi konsertlar va xokkey/boks o‘yinlari markaziga aylandi.'],
+      ['24-iyul', 'ozbekiston', 'O‘zbekistonda ilk IT-Park ochildi', 'Minglab yosh dasturchilar va startaplar uchun yangi raqamli ekotizim yaratildi!'],
+      ['26-aprel', 'jahon', '“Qasoskorlar: Intiho” (Endgame)', '11 yillik kino tarixining eng katta finali barcha kassa rekordlarini yangiladi.'],
+      ['3-yanvar', 'fan', '“Chan’e-4” Oyning orqa tomoniga qo‘ndi', 'Tarixda ilk bor Oyning Yerdan ko‘rinmaydigan tomoniga apparat qo‘ndi.'],
+    ],
+    sg: [
+      ['Old Town Road', 'Lil Nas X & Billy Ray Cyrus', 'Jahon', 'Kantri-rep', '19 hafta ketma-ket 1-o‘rinda turib tarixiy rekord o‘rnatdi!'],
+      ['Bad Guy', 'Billie Eilish', 'Jahon', 'Pop', '18 yoshli Billi Aylishga barcha 4 ta bosh Gremmini keltirdi.'],
+      ['Qirmizi / Qizg‘onaman', 'Hamdam Sobirov / Munisa Rizayeva / Konsta', "O'zbekiston", 'Pop / Rap', 'O‘zbek yoshlarining yangi avlod ijodkorlari porlay boshladi.'],
+    ],
+    sc: [
+      ['Parasite (Parazit) / Endgame', 'Pon Jun Xo / Marvel', 'film', 'Triller / Fantastika', '“Parazit” eng yaxshi film uchun Oskar olgan ilk ingliz tilida bo‘lmagan asar!'],
+      ['Chernobyl / The Mandalorian', 'HBO / Disney+', 'serial', 'Drama / Fantastika', '“Chernobil” yilning eng kuchli va yuqori baholangan miniseriali.'],
+      ['Qo‘qon shamoli / “Ilhaq”ga tayyorgarlik', 'Dilmurod Masaidov', 'ozbek', 'Tarixiy drama', 'O‘zbek tarixiy kinosida yangi yuqori sifatli asarlar.'],
+    ],
+    pr: [
+      ['The New York Times', 'Jahon', 'Koinotning eng sirli jismi — Qora tuynuk ilk bor ko‘rindi', 'Eynshteynning umumiy nisbiylik nazariyasi yana bir bor isbotlandi.'],
+      ['Xalq so‘zi', "O'zbekiston", '“Humo Arena” va IT-Park — zamonaviy Toshkent ramzlari', 'Prezident maktablari ilk o‘quvchilarini qabul qildi!'],
+      ['The Guardian', 'Jahon', '“The Economist” O‘zbekistonni “Yil mamlakati” deb e’tirof etdi!', 'Mintaqadagi eng tez va jadal islohotlar xalqaro miqyosda tan olindi.'],
+    ],
+    q: ['Biz ko‘rinmas deb o‘ylagan narsani ko‘rishga muvaffaq bo‘ldik.', 'Event Horizon Telescope rahbari'],
+    cb: [
+      ['Billie Eilish', 'Xonanda', 'Jahon', 'Yashil-qora soch va juda keng “oversize” sport liboslari.', '18 yoshida 5 ta Gremmi bilan tarixga kirdi.'],
+      ['Bahodir Jalolov', 'Bokschi', "O'zbekiston", 'Bo‘yi 2 metrli bahodir qomat va Jahon chempioni kamari.', 'Yekaterinburgda boks bo‘yicha Jahon chempioni bo‘ldi!'],
+      ['Keanu Reeves', 'Aktyor', 'Jahon', 'Uzun qora soch, soqol va kamtarona, mehribon tabassum.', '“Jon Uik 3” bilan internetning eng sevimli aktyoriga aylandi.'],
+    ],
+    ec: ['2 324 000 so‘m', '$4 500 / oy', '8 840 so‘m', '1 500 so‘m', '4 500 so‘m / l', '50 000 so‘m / kg', '30 000 so‘m', '2 000 so‘m', 1549, 516, 'O‘zbekiston “The Economist” tomonidan “Yil mamlakati” deb topildi!'],
+    lw: [
+      ['Prezident maktablarini tashkil etish qarori', "O'zbekiston", 'Iqtidorli bolalar uchun xalqaro standartdagi bepul zamonaviy maktablar ochildi.'],
+      ['Yangi Soliq kodeksi (30-dekabr)', "O'zbekiston", 'QQS 20% dan 15% ga tushirilib, biznes uchun yengilliklar yaratildi.'],
+    ],
+    gd: 'Toshkentda IT-Park va Prezident maktablari ochilib, o‘zbek yoshlarining global texnologiya bozoriga chiqishiga yo‘l ochdi.',
+    fn: 'Juda keng “oversize” liboslar, neytral “old money” bej ranglari, kvadrat uchli tuflilar va sport uslubi.',
+    fi: ['Keng “oversize” futbolkalar', 'Bej va oq rangli paltolar', 'Toshkentning zamonaviy street-style', 'Simsiz quloqchinlar'],
+  },
+  {
+    y: 2020, tag: 'Sinov va birdamlik', hl: 'Pandemiya sinovi, Zoom davri va “Ilhaq”', pop: '7,76 mlrd',
+    ld: ['11-mart', 'jahon', 'Global pandemiya: dunyo uydan ishlash va o‘qishga o‘tdi', 'COVID-19 tufayli maktablar, ofislar va chegaralar vaqtincha yopildi. Zoom, onlayn ta’lim va shifokorlar jasorati yilning bosh ramziga aylandi. Shu yili dekabrda rekord tezlikda ilk vaksinalar yaratildi!'],
+    ev: [
+      ['Avgust', 'ozbekiston', 'Toshkent metrosining yer usti halqa yo‘li ochildi', '7 ta yangi bekat (Do‘stlik-2 dan Qo‘yliqgacha) va Yunusobodning 2 ta bekati ishga tushdi.'],
+      ['30-may', 'fan', 'SpaceX Crew Dragon ilk astronavtlarni uchirdi', 'Xususiy kompaniya ilk bor insonlarni Xalqaro kosmik stansiyaga yetkazdi.'],
+      ['Yoz', 'jahon', 'TikTok global fenomenga aylandi', 'Qisqa videolar davri musiqa, ta’lim va ijod olamini butunlay o‘zgartirdi.'],
+      ['1-may', 'ozbekiston', 'Sardoba va umumxalq saxovat karvonlari', 'O‘zbekistonning barcha viloyatlari “Saxovat va ko‘mak” harakatida birlashdi.'],
+    ],
+    sg: [
+      ['Blinding Lights', 'The Weeknd', 'Jahon', 'Sint-pop', 'Billboard tarixida barcha davrlarning 1-raqamli qo‘shig‘i deb topildi!'],
+      ['Dynamite', 'BTS', 'Jahon', 'Disko-pop', 'Koreyalik guruhning AQShda 1-o‘rinni olgan ilk qo‘shig‘i.'],
+      ['Maktabimda / O‘zbekiston', 'Hamdam Sobirov / Konsta', "O'zbekiston", 'Pop / Rap', 'Hamdam Sobirov va Konsta yoshlarning eng sevimli xonandalariga aylandi!'],
+    ],
+    sc: [
+      ['Soul (Qalb) / Tenet', 'Pixar / Kristofer Nolan', 'film', 'Animatsiya / Fantastika', '“Soul” hayotning oddiy go‘zalliklari haqidagi eng chuqur multfilm.'],
+      ['The Queen’s Gambit (Qirolicha yurishi)', 'Netflix', 'serial', 'Drama', 'Butun dunyoda shaxmatga qiziqishni bir necha baravar oshirdi!'],
+      ['Ilhaq', 'Jahongir Ahmedov', 'ozbek', 'Tarixiy drama', 'Besh o‘g‘lini urushga kuzatgan Zulfiya ona haqidagi yurakni ezuvchi buyuk film!'],
+    ],
+    pr: [
+      ['Xalq so‘zi', "O'zbekiston", 'Shifokorlar — zamonamiz qahramonlari!', '“Ilhaq” filmi va “G‘alaba bog‘i” 9-may arafasida xalqimizga taqdim etildi.'],
+      ['The New York Times', 'Jahon', 'Rekord tezlikda yaratilgan mRNK vaksinalari 95% samaradorlik ko‘rsatdi', 'Olimlarning 11 oylik tinimsiz mehnati insoniyatga umid qaytardi.'],
+      ['The Guardian', 'Jahon', 'Karantin paytida shaharlar osmoni tiniqlashdi', 'Onlayn ta’lim va masofaviy ish yangi odatga aylandi.'],
+    ],
+    q: ['Har bir oddiy kun va yaqinlarimiz bilan o‘tgan lahza — eng katta baxtdir.', '2020-yil sabog‘i'],
+    cb: [
+      ['The Weeknd', 'Xonanda', 'Jahon', 'Qizil pidjak, qora ko‘ylak va retro quyosh ko‘zoynagi.', '“Blinding Lights” bilan tarixiy rekord o‘rnatdi.'],
+      ['Anya Taylor-Joy', 'Aktrisa', 'Jahon', '60-yillar uslubidagi qizg‘ish bob soch va oq shaxmat paltosi.', '“Qirolicha yurishi” bilan dunyoni shaxmatga qiziqtirdi.'],
+      ['Dilorom Karimova', 'Aktrisa', "O'zbekiston", 'Oq ro‘mol, cheksiz mehr va sabrli o‘zbek onasi qiyofasi.', '“Ilhaq”dagi Zulfiya aya roli bilan butun xalqni yig‘latdi.'],
+    ],
+    ec: ['2 667 000 so‘m', '$4 700 / oy', '10 055 so‘m', '1 600 so‘m', '4 800 so‘m / l', '60 000 so‘m / kg', '35 000 so‘m', '2 500 so‘m', 1666, 555, '2020-yil — Ilm, ma’rifat va raqamli iqtisodiyot yili.'],
+    lw: [
+      ['“Ta’lim to‘g‘risida”gi yangi tahrirdagi qonun (23-sentabr)', "O'zbekiston", 'Masofaviy ta’lim, inklyuziv va xususiy ta’lim huquqiy asosga qo‘yildi.'],
+      ['“Ilm, ma’rifat va raqamli iqtisodiyot” strategiyasi', "O'zbekiston", 'Raqamli O‘zbekiston — 2030 dasturi tasdiqlandi.'],
+    ],
+    gd: 'Shifokorlarning fidoyiligi, “Saxovat va ko‘mak” umumxalq xayriyasi hamda 11 oy ichida vaksinalar yaratilishi.',
+    fn: 'Uy qulayligi (loungewear): bir xil rangdagi yumshoq sport kostyumlari, keng kiyimlar va himoya niqoblari.',
+    fi: ['Trikotaj sport kostyumlari', 'Yumshoq kardiganlar', 'Keng klassik shimlar', 'Qulay uy va ko‘cha shippaklari'],
+  },
+  {
+    y: 2021, tag: 'Tokio va Mustaqillik — 30', hl: 'Mustaqillikning 30 yilligi, Tokio oltinlari va Jeyms Uebb', pop: '7,84 mlrd',
+    ld: ['25-dekabr', 'fan', 'Jeyms Uebb kosmik teleskopi uchirildi', 'Insoniyat yaratgan eng qudratli teleskop koinotning 13,5 milliard yillik o‘tmishini ko‘rish uchun yo‘lga chiqdi. O‘zbekiston esa Mustaqilligining 30 yilligini va “Yangi O‘zbekiston” bog‘ining ochilishini nishonladi!'],
+    ev: [
+      ['23-iyul', 'sport', 'Tokio Yozgi Olimpiadasi', 'Bahodir Jalolov, Ulug‘bek Rashitov (19 yosh!) va Akbar Jo‘rayev oltin medal olib keldi; jami 5 medal!'],
+      ['28-dekabr', 'sport', 'Nodirbek Abdusattorov — Jahon chempioni!', '17 yoshli o‘zbek shaxmatchisi Magnus Karlsenni yengib, rapid bo‘yicha tarixdagi eng yosh jahon chempioni bo‘ldi!'],
+      ['18-fevral', 'fan', 'Perseverance Marsga qo‘ndi', 'Ingenuity vertolyoti boshqa sayyorada ilk boshqariladigan parvozni amalga oshirdi.'],
+      ['11-iyul', 'sport', 'Italiya Yevropa chempioni', 'Uemblida Angliyani penaltilar seriyasida mag‘lub etdi.'],
+    ],
+    sg: [
+      ['Levitating', 'Dua Lipa', 'Jahon', 'Disko-pop', 'Yilning eng quvnoq va mashhur pop xiti.'],
+      ['Stay', 'The Kid LAROI & Justin Bieber', 'Jahon', 'Pop', 'TikTok va radio chartlarining mutlaq yetakchisi.'],
+      ['Odamlar nima deydi / Maktabimda', 'Konsta / Hamdam Sobirov', "O'zbekiston", 'Rap / Pop', 'Konstaning ijtimoiy va samimiy qo‘shiqlari hitga aylandi!'],
+    ],
+    sc: [
+      ['Dune / Spider-Man: No Way Home', 'Deni Vilnyov / Jon Uotts', 'film', 'Fantastika', 'Kinoteatrlarga tomoshabinlarni qaytargan ulkan blokbasterlar!'],
+      ['Squid Game (Kalmar o‘yini)', 'Netflix', 'serial', 'Triller', 'Koreya seriali Netflix tarixidagi eng ko‘p ko‘rilgan asarga aylandi!'],
+      ['101-reys / “Tutqunlik”', 'Akrom Shohnazarov / Rashid Malikov', 'ozbek', 'Drama', 'Haqiqiy voqealarga asoslangan ta’sirli o‘zbek filmlari!'],
+    ],
+    pr: [
+      ['Xalq so‘zi', "O'zbekiston", '17 yoshli Nodirbek Abdusattorov Magnus Karlsenni yengdi!', 'O‘zbekistonlik vunderkind rapid shaxmat bo‘yicha Jahon chempioni!'],
+      ['Xalq so‘zi', "O'zbekiston", 'Tokio-2020: Ulug‘bek Rashitov, Akbar Jo‘rayev va Bahodir Jalolov — OLTIN!', '19 yoshli Rashitov taekvondoda ilk o‘zbek Olimpiada chempioni!'],
+      ['The New York Times', 'Jahon', 'Jeyms Uebb teleskopi koinot sirlarini ochishga uchdi', 'Oltin oyna va tenis kortidek quyosh qalqoni bilan jihozlangan mo‘jiza.'],
+    ],
+    q: ['Yosh — to‘siq emas, agar o‘z o‘yiningga va mehnatingga ishonsang.', 'Nodirbek Abdusattorov'],
+    cb: [
+      ['Nodirbek Abdusattorov', 'Grossmeyster', "O'zbekiston", '17 yoshli sokin, aqlli nigoh va klassik qora kostyum.', 'Eng yosh rapid Jahon chempioni bo‘lib dunyoni lol qoldirdi!'],
+      ['Ulug‘bek Rashitov', 'Taekvondochi', "O'zbekiston", '19 yoshli chempion, tezlik va samimiy tabassum.', 'O‘zbekiston tarixidagi eng yosh Olimpiada chempioni!'],
+      ['Zendaya', 'Aktrisa', 'Jahon', 'Zamonaviy avangard liboslar va nafis tabiiy qiyofa.', '“Dune” va “O‘rgimchak-odam” bilan yilning moda ramzi.'],
+    ],
+    ec: ['3 214 000 so‘m', '$4 950 / oy', '10 610 so‘m', '1 800 so‘m', '6 000 so‘m / l', '68 000 so‘m / kg', '40 000 so‘m', '3 000 so‘m', 1785, 535, '2021-yil — Yoshlarni qo‘llab-quvvatlash yili.'],
+    lw: [
+      ['“Yangi O‘zbekiston” bog‘i va Mustaqillik monumenti', "O'zbekiston", '30 yillik sharafiga Toshkent yaqinida ulkan bog‘ ochildi.'],
+      ['“Vijdon erkinligi va diniy tashkilotlar to‘g‘risida”gi yangi qonun', "O'zbekiston", 'Huquqiy me’yorlar zamonaviylashtirildi.'],
+    ],
+    gd: 'Perseverance vertolyoti Marsda uchdi; Nodirbek Abdusattorovning g‘alabasi butun O‘zbekiston yoshlariga ulkan ishonch bag‘ishladi.',
+    fn: 'Y2K 2000-yillar modasining qaytishi: keng “baggy” jinsilar, yashil ranglar, “dunk” krossovkalar va minimalist sviterlar.',
+    fi: ['Keng “baggy” jinsilar', 'Nike Dunk krossovkalari', 'Yumshoq polo sviterlar', 'Minimalist mato xaltalar'],
+  },
+  {
+    y: 2022, tag: '8 milliard va Shaxmat Olimpiadasi', hl: 'O‘zbekiston — Shaxmat Olimpiadasi chempioni va ChatGPT!', pop: '7,95 mlrd',
+    ld: ['9-avgust', 'sport', 'O‘zbekiston 44-Jahon shaxmat olimpiadasida OLTIN oldi!', 'Chennayda yosh jamoamiz (Abdusattorov, Yoqubboyev, Sindorov, Vohidov, Vohidov) birorta ham mag‘lubiyatsiz 188 jamoa ichida birinchi o‘rinni egalladi! 30-noyabrda esa ChatGPT chiqib, sun’iy intellekt davrini boshladi.'],
+    ev: [
+      ['15-noyabr', 'jahon', 'Yer aholisi 8 milliardga yetdi', 'Sayyoramiz aholisi tarixiy 8 milliardlik dovonni bosib o‘tdi.'],
+      ['18-dekabr', 'sport', 'Argentina va Messi — Jahon chempioni!', 'Qatarda futbol tarixidagi eng hayajonli finalda Argentina Fransiyani penaltilarda yengdi!'],
+      ['12-iyul', 'fan', 'Jeyms Uebbning ilk suratlari', 'Minglab qadimiy galaktikalarning aql bovar qilmas tiniq tasvirlari e’lon qilindi.'],
+      ['Sentabr', 'ozbekiston', 'Samarqandda ShHT sammiti va “Boqiy shahar”', 'Silk Road Samarkand turizm markazi ochildi va xalqaro sammit o‘tkazildi.'],
+    ],
+    sg: [
+      ['As It Was', 'Harry Styles', 'Jahon', 'Sint-pop', 'Yilning eng ko‘p tinglangan va 15 hafta 1-o‘rinda turgan qo‘shig‘i.'],
+      ['Heat Waves', 'Glass Animals', 'Jahon', 'Indi-pop', 'Chartda 91 hafta qolib rekord o‘rnatgan xit.'],
+      ['Qahramon / Havo', 'Konsta & Timur Alixonov / Hamdam Sobirov', "O'zbekiston", 'Rap / Pop', '“Odamlar nima deydi” va “Qahramon” yilning bosh qo‘shiqlari!'],
+    ],
+    sc: [
+      ['Top Gun: Maverick / Avatar 2', 'Jozef Kosinski / Jeyms Kemeron', 'film', 'Jangari / Fantastika', 'Katta ekran sehrini butun dunyoga qaytargan ikki gigant film.'],
+      ['Wednesday / House of the Dragon', 'Netflix / HBO', 'serial', 'Fentezi', '“Wednesday” raqsi butun dunyo bo‘ylab virusli trendga aylandi!'],
+      ['Abdulla Oripov (tayyorgarlik) / “Ayol qismati”', 'O‘zbekfilm', 'ozbek', 'Drama', 'Milliy tarixiy va ijtimoiy mavzudagi filmlar.'],
+    ],
+    pr: [
+      ['Xalq so‘zi', "O'zbekiston", 'CHEMPIONLAR! O‘zbekiston — Jahon shaxmat olimpiadasi g‘olibi!', '188 mamlakat orasida birorta mag‘lubiyatsiz oltin medal!'],
+      ['L’Équipe', 'Jahon', 'Messi — abadiyatga kirdi! Tarixdagi eng buyuk final', 'Argentina 36 yildan so‘ng yana Jahon chempioni!'],
+      ['The New York Times', 'Jahon', 'Yer aholisi 8 milliard kishiga yetdi', 'Insoniyat umr ko‘rish davomiyligi oshishda davom etmoqda.'],
+    ],
+    q: ['Bu g‘alaba — bir jamoaning emas, butun O‘zbekiston yoshlarining aql-zakovati g‘alabasidir.', 'Chennay-2022'],
+    cb: [
+      ['Lionel Messi', 'Futbolchi', 'Jahon', '10-raqamli Argentina libosi va oltin kubokni o‘payotgan surat.', 'Instagram tarixidagi eng ko‘p layk to‘plagan surat (75 mln+)!'],
+      ['Shaxmat olimpiadasi jamoamiz', 'Grossmeysterlar', "O'zbekiston", 'Bir xil ko‘k-oq jamoa libosi va cheksiz quvonch.', 'Abdusattorov, Sindorov, Yoqubboyev va Vohidovlar milliy qahramon!'],
+      ['Jenna Ortega', 'Aktrisa', 'Jahon', 'Ikki qora o‘rim, oq yoqali qora ko‘ylak va jiddiy nigoh.', '“Wednesday” bilan bir kechada jahon yulduziga aylandi.'],
+    ],
+    ec: ['3 892 000 so‘m', '$5 150 / oy', '11 050 so‘m', '2 800 so‘m', '6 800 so‘m / l', '75 000 so‘m / kg', '50 000 so‘m', '3 500 so‘m', 1390, 572, '2022-yil — Inson qadrini ulug‘lash yili.'],
+    lw: [
+      ['2022–2026-yillar Yangi O‘zbekiston taraqqiyot strategiyasi', "O'zbekiston", '100 ta asosiy maqsadni qamrab olgan rivojlanish dasturi.'],
+      ['“Elektron tijorat to‘g‘risida”gi yangi qonun', "O'zbekiston", 'Onlayn do‘konlar va raqamli to‘lovlar rivojlanishiga yo‘l ochdi.'],
+    ],
+    gd: 'O‘zbekiston yoshlarining Shaxmat Olimpiadasidagi g‘alabasi va Jeyms Uebbning koinot sirlarini barchaga bepul ko‘rsatishi.',
+    fn: '“Quiet luxury” (sokin hashamat) va “Wednesday” gotik klassikasi: oq yoqali qora ko‘ylaklar, keng shimlar.',
+    fi: ['Sokin hashamat (bej va ko‘k)', 'Keng klassik shimlar', 'Lofer va oq paypoq', 'Yengil jun paltolar'],
+  },
+  {
+    y: 2023, tag: 'Yangilangan Konstitutsiya', hl: 'Yangi Konstitutsiya, Chandrayaan-3 va “Barbenxaymer”', pop: '8,05 mlrd',
+    ld: ['30-aprel', 'ozbekiston', 'Yangilangan O‘zbekiston Konstitutsiyasi qabul qilindi', 'Umumxalq referendumida qabul qilingan yangi tahrirdagi Konstitutsiyada O‘zbekiston ijtimoiy davlat deb e’lon qilindi, inson huquqlari 3 baravar ko‘paytirildi va o‘qituvchi maqomi alohida mustahkamlandi.'],
+    ev: [
+      ['23-avgust', 'fan', 'Hindiston “Chandrayaan-3” Oyning janubiy qutbiga qo‘ndi', 'Tarixda ilk bor Oyning muz zaxiralari bo‘lishi mumkin bo‘lgan janubiy qutbiga muvaffaqiyatli qo‘nish!'],
+      ['May', 'ozbekiston', 'Toshkentda Boks bo‘yicha Jahon chempionati', '“Humo Arena”da O‘zbekiston 5 oltin, 2 kumush, 2 bronza bilan dunyoda 1-o‘rinni oldi!'],
+      ['21-iyul', 'jahon', '“Barbi” va “Oppengeymer” kino bayrami', 'Ikki mutlaqo boshqacha film bir kunda chiqib global madaniy hodisaga aylandi.'],
+      ['18-mart', 'sport', 'O‘zbekiston U-20 — Osiyo chempioni!', 'Toshkentda “Bunyodkor” stadionida yoshlarimiz Iroqni 1:0 yengib chempion bo‘ldi!'],
+    ],
+    sg: [
+      ['Flowers', 'Miley Cyrus', 'Jahon', 'Pop', 'Spotifyda eng tez 1 milliard tinglashga yetgan qo‘shiq.'],
+      ['Cruel Summer', 'Taylor Swift', 'Jahon', 'Sint-pop', '“Eras Tour” bilan birga yilning bosh xitiga aylandi.'],
+      ['O‘zbekistonlik / O‘sha kunlar', 'Konsta / Mass / Shokir', "O'zbekiston", 'Rap / Pop', 'Milliy va zamonaviy ovozlar uyg‘unligi avjiga chiqdi!'],
+    ],
+    sc: [
+      ['Oppenheimer / Barbie', 'Kristofer Nolan / Greta Gervig', 'film', 'Drama / Komediya', '“Oppengeymer” 7 ta Oskar, “Barbi” esa 1,44 mlrd dollar yig‘di.'],
+      ['The Last of Us / One Piece', 'HBO / Netflix', 'serial', 'Drama / Sarguzasht', 'O‘yin va anime asosidagi eng muvaffaqiyatli ekranizatsiyalar!'],
+      ['Abdulla Oripov / “O‘zbek qizi”', 'Muzaffar Erkinov / Akbar Bekturdiyev', 'ozbek', 'Biografik drama', 'Xalq shoiri hayoti va milliy qahramonlikka bag‘ishlangan filmlar.'],
+    ],
+    pr: [
+      ['Xalq so‘zi', "O'zbekiston", 'O‘zbekiston — ijtimoiy davlat! Yangi Konstitutsiya kuchga kirdi', 'Ustozlar maqomi va yoshlar huquqlari Bosh Qomusda mustahkamlandi.'],
+      ['Xalq so‘zi', "O'zbekiston", 'Toshkentdagi Jahon chempionatida O‘zbekiston bokschilari 1-o‘rinda!', 'Asadxo‘ja Mo‘ydinxo‘jayev, Hasanboy Do‘smatov va jamoadoshlari porladi.'],
+      ['The New York Times', 'Jahon', 'Sun’iy intellekt vositalari kundalik hayotga kirdi', 'Ta’lim, dasturlash va ilm-fanda yangi davr boshlandi.'],
+    ],
+    q: ['O‘qituvchi — jamiyatning eng hurmatli va mo‘tabar insonidir.', 'Yangilangan Konstitutsiya ruhi'],
+    cb: [
+      ['Taylor Swift', 'Xonanda', 'Jahon', 'Yorqin “Eras Tour” sahna liboslari va qizil lab bo‘yog‘i.', '“Time” jurnali tomonidan “Yil odami” deb topildi.'],
+      ['Abbosbek Fayzullayev', 'Futbolchi', "O'zbekiston", 'Yosh, chaqqon texnik futbolchi va samimiy tabassum.', 'U-20 Osiyo chempionatining eng yaxshi futbolchisi bo‘ldi!'],
+      ['Cillian Murphy', 'Aktyor', 'Jahon', 'Klassik shlyapa, palto va teran, o‘ychan nigoh.', '“Oppengeymer” bilan eng yaxshi aktyor uchun Oskar oldi.'],
+    ],
+    ec: ['4 551 000 so‘m', '$5 300 / oy', '11 740 so‘m', '2 800 so‘m', '7 000 so‘m / l', '82 000 so‘m / kg', '55 000 so‘m', '4 000 so‘m', 1625, 650, '2023-yil — Insonga e’tibor va sifatli ta’lim yili.'],
+    lw: [
+      ['Yangilangan O‘zbekiston Konstitutsiyasi (30-aprel)', "O'zbekiston", '1-maydan kuchga kirib, inson huquqlari va ijtimoiy kafolatlarni kengaytirdi.'],
+      ['“Pedagogning maqomi to‘g‘risida”gi qonun', "O'zbekiston", 'O‘qituvchilarni o‘z kasbiga aloqador bo‘lmagan ishlarga jalb etish taqiqlandi.'],
+    ],
+    gd: 'CRISPR asosidagi ilk gen terapiyasi (o‘roqsimon anemiyani davolash uchun) rasman tasdiqlandi — tibbiyot tarixidagi ulkan yutuq!',
+    fn: '“Old money” sokin nafisligi, Adidas Samba krossovkalari, keng klassik shimlar va pushti aksentlar.',
+    fi: ['Adidas Samba / Gazelle', 'Old money trikotaj polo', 'Keng klassik jun shimlar', 'Minimalist charmli sumkalar'],
+  },
+  {
+    y: 2024, tag: 'Parij — 8 Oltin!', hl: 'Parij Olimpiadasida tarixiy 8 ta OLTIN va 13-o‘rin!', pop: '8,12 mlrd',
+    ld: ['11-avgust', 'sport', 'O‘zbekiston Parij Olimpiadasida 8 oltin medal bilan tarix yozdi!', 'Diyora Keldiyorova (ilk ayol oltin!), Ulug‘bek Rashitov (2 karra!), Razambek Jamalov hamda 5 nafar bokschimiz (Do‘smatov, Xalokov, Mo‘ydinxo‘jayev, Mullojonov, Jalolov) O‘zbekistonni dunyoda 13-o‘ringa, Markaziy Osiyoda 1-o‘ringa olib chiqdi!'],
+    ev: [
+      ['14-iyul', 'sport', 'Ispaniya to‘rtinchi bor Yevropa chempioni', '17 yoshli Lamin Yamal butun turnirning kashfiyotiga aylandi.'],
+      ['Sentabr', 'ozbekiston', 'Futzal bo‘yicha Jahon chempionati O‘zbekistonda!', 'Toshkent, Buxoro va Andijonda Markaziy Osiyoda ilk bor FIFA Jahon chempionati o‘tkazildi!'],
+      ['13-oktabr', 'fan', 'SpaceX Starship raketasi minorada tutib olindi', '71 metrlik ulkan raketa bosqichi havoda mexanik qo‘llar bilan ushlandi!'],
+      ['8-dekabr', 'jahon', 'Parijda Notr-Dam sobori qayta ochildi', '2019-yilgi yong‘indan so‘ng 5 yil ichida qayta tiklandi.'],
+    ],
+    sg: [
+      ['Espresso', 'Sabrina Carpenter', 'Jahon', 'Pop', 'Yilning eng yengil, quvnoq va mashhur yozgi xiti.'],
+      ['Die With a Smile', 'Lady Gaga & Bruno Mars', 'Jahon', 'Pop-ballada', 'Yilning eng ta’sirli va tez rekord o‘rnatgan dueti.'],
+      ['Parij oltinlari / O‘zbekiston', 'Konsta / Sevara Nazarkhan / Hamdam Sobirov', "O'zbekiston", 'Pop / Rap', 'Olimpiada g‘alabalarini nishonlagan milliy qo‘shiqlar!'],
+    ],
+    sc: [
+      ['Inside Out 2 / Dune: Part Two', 'Pixar / Deni Vilnyov', 'film', 'Animatsiya / Fantastika', '“Boshqotirma 2” tarixdagi eng serdaromad animatsion film bo‘ldi!'],
+      ['Shōgun / Fallout', 'FX / Prime Video', 'serial', 'Tarixiy / Fantastika', '“Syogun” 18 ta Emmi mukofoti bilan rekord o‘rnatdi!'],
+      ['Uyda / “Bahodir Yalangto‘sh”', 'Jahongir Ahmedov', 'ozbek', 'Tarixiy drama', 'Registon maydoni bunyodkori haqidagi yirik tarixiy film!'],
+    ],
+    pr: [
+      ['Xalq so‘zi', "O'zbekiston", '8 OLTIN, 2 KUMUSH, 3 BRONZA! O‘zbekiston — dunyoda 13-o‘rinda!', 'Diyora Keldiyorova — yozgi Olimpiadada oltin olgan ilk o‘zbek ayoli!'],
+      ['Xalq so‘zi', "O'zbekiston", 'FIFA Futzal Jahon chempionati O‘zbekistonda muvaffaqiyatli o‘tdi', 'Paralimpiyachilarimiz ham Parijda 10 oltin — jami 26 medal oldi!'],
+      ['The New York Times', 'Jahon', 'Demis Hassabis va hamkasblari AlphaFold uchun Nobel oldi', 'Oqsillar tuzilishini bashorat qiluvchi AI tibbiyotda inqilob qildi.'],
+    ],
+    q: ['Ayollar ham, qizlar ham har qanday cho‘qqini zabt eta oladi — faqat o‘zingga ishon!', 'Diyora Keldiyorova'],
+    cb: [
+      ['Diyora Keldiyorova', 'Dzyudochi', "O'zbekiston", 'Oq kimono, oltin medal va tarixiy g‘alaba tabassumi.', 'Parijda yaponiyalik afsona Uta Abeni yengib, ilk ayol chempionimiz bo‘ldi!'],
+      ['Bahodir Jalolov va bokschilarimiz', 'Bokschilar', "O'zbekiston", '7 vazndan 5 tasida oltin medal — mutlaq jahon ustunligi!', 'O‘zbekiston boks maktabi dunyoni lol qoldirdi!'],
+      ['Lamine Yamal', 'Futbolchi', 'Jahon', '17 yoshli Yevropa chempioni va quvnoq tabassum.', 'Yevro tarixidagi eng yosh gol muallifi!'],
+    ],
+    ec: ['5 150 000 so‘m', '$5 450 / oy', '12 650 so‘m', '3 000 so‘m', '7 500 so‘m / l', '92 000 so‘m / kg', '60 000 so‘m', '4 500 so‘m', 1716, 686, '2024-yil — Yoshlar va biznesni qo‘llab-quvvatlash yili.'],
+    lw: [
+      ['“Yoshlar va biznesni qo‘llab-quvvatlash yili” dasturi', "O'zbekiston", 'IT eksporti, yoshlar startaplari va qizlar ta’limi kengaytirildi.'],
+      ['Yevropa Ittifoqi AI Act (Sun’iy intellekt qonuni)', 'Jahon', 'Dunyodagi ilk keng qamrovli sun’iy intellekt tartibga solish qonuni.'],
+    ],
+    gd: 'O‘zbekiston Paralimpiya jamoasi Parijda 26 ta medal (10 oltin!) olib, iroda va matonatning eng yuksak namunasini ko‘rsatdi.',
+    fn: 'Minimalist “office siren”, to‘q olcha (burgundy) va shokolad ranglar, keng paltolar va qulay retro krossovkalar.',
+    fi: ['To‘q olcha (burgundy) aksentlar', 'Keng klassik bleyzerlar', 'Retro yugurish krossovkalari', 'Sifatli ipak sharflar'],
+  },
+  {
+    y: 2025, tag: 'Jahon chempionatiga yo‘llanma!', hl: 'O‘zbekiston ilk bor futbol bo‘yicha Jahon chempionatiga chiqdi!', pop: '8,20 mlrd',
+    ld: ['5-iyun', 'sport', 'TARIXIY ORZU: O‘zbekiston — 2026-yilgi Jahon chempionatida!', '30 yildan ortiq kutilgan tarixiy kun keldi! O‘zbekiston milliy terma jamoasi tarixda ilk bor FIFA Jahon chempionati final bosqichiga yo‘llanmani qo‘lga kiritdi — butun mamlakat tonggacha bayram qildi!'],
+    ev: [
+      ['Kuz', 'ozbekiston', 'Toshkentda Islom sivilizatsiyasi markazi va Olimpia shaharchasi', 'Ulkan madaniy va sport majmualari foydalanishga tayyorlandi.'],
+      ['Yanvar', 'ozbekiston', '2025-yil — Atrof-muhitni asrash va “yashil” iqtisodiyot yili', 'Quyosh elektr stansiyalari, elektromobillar va millionlab daraxt ekish loyihalari kuchaydi.'],
+      ['Noyabr', 'sport', 'Abduqodir Husanov Manchester Sitida!', '20 yoshli o‘zbek himoyachisi Angliya Premyer-ligasiga o‘tgan ilk o‘zbekistonlik futbolchi bo‘ldi!'],
+      ['Bahor', 'fan', 'Quyosh va shamol energiyasi rekordi', 'Dunyoda qayta tiklanuvchi energiya ulushi tarixiy maksimumga yetdi.'],
+    ],
+    sg: [
+      ['APT.', 'ROSÉ & Bruno Mars', 'Jahon', 'Pop-rok', 'Koreys va g‘arb popini birlashtirgan global rekordchi xit!'],
+      ['Birds of a Feather', 'Billie Eilish', 'Jahon', 'Pop', 'Yilning eng ko‘p tinglangan samimiy va mayin qo‘shig‘i.'],
+      ['O‘zbekiston! / Asrlar', 'Konsta / Sevara Nazarkhan / Hamdam Sobirov', "O'zbekiston", 'Pop / Rap', 'Futbol bayramida barcha stadionlarda yangragan qo‘shiqlar!'],
+    ],
+    sc: [
+      ['Zootopia 2 / Wicked: For Good', 'Disney / Universal', 'film', 'Animatsiya / Myuzikl', 'Butun dunyo oilalari intizorlik bilan kutgan premyeralar.'],
+      ['Severance 2 / Adolescence', 'Apple TV+ / Netflix', 'serial', 'Triller / Drama', 'Yilning eng ko‘p muhokama qilingan yuqori sifatli seriallari.'],
+      ['Yangi o‘zbek hujjatli va tarixiy kinosi', 'O‘zbekfilm', 'ozbek', 'Tarixiy-hujjatli', '“Tirik tarix” turkumidagi yirik milliy loyihalar.'],
+    ],
+    pr: [
+      ['Xalq so‘zi', "O'zbekiston", 'BIZ BUNI UDDALADIK! O‘zbekiston — Jahon chempionatida!', 'Ko‘chalarda millionlab yurtdoshlarimiz bayroqlar bilan g‘alabani nishonlamoqda!'],
+      ['BBC Sport', "O'zbekiston", 'Abduqodir Husanov — Manchester Sitining yangi himoyachisi', 'O‘zbekiston futboli yangi tarixiy bosqichga ko‘tarildi.'],
+      ['The Guardian', 'Jahon', 'Samarqandda YUNESKO Bosh konferensiyasi o‘tkazildi', '40 yildan keyin ilk bor Parijdan tashqarida — qadimiy Samarqandda!'],
+    ],
+    q: ['Uzoq kutilgan orzular — eng shirin g‘alabalar bilan ro‘yobga chiqadi!', '2025-yil — 5-iyun xotirasi'],
+    cb: [
+      ['Abduqodir Husanov', 'Futbolchi', "O'zbekiston", 'Moviy Manchester Siti libosi, sokin va dadil nigoh.', 'Angliya Premyer-ligasidagi ilk o‘zbek futbolchisi!'],
+      ['Eldor Shomurodov', 'Futbolchi', "O'zbekiston", '14-raqamli terma jamoa libosi va sardorlik bog‘ichi.', 'O‘zbekistonni Jahon chempionatiga yetaklagan sardor!'],
+      ['Javohir Sindorov', 'Grossmeyster', "O'zbekiston", 'Klassik kostyum va teran, ishonchli nigoh.', 'FIDE Jahon kubogida g‘olib chiqib yana bir bor yurtimizni tanitdi!'],
+    ],
+    ec: ['5 680 000 so‘m', '$5 600 / oy', '12 900 so‘m', '3 500 so‘m', '8 200 so‘m / l', '105 000 so‘m / kg', '65 000 so‘m', '5 000 so‘m', 1622, 692, '2025-yil — Atrof-muhitni asrash va “yashil” iqtisodiyot yili.'],
+    lw: [
+      ['“Yashil” iqtisodiyot va daraxtlarni asrash dasturi', "O'zbekiston", 'Yashil energiya loyihalari va ekologik nazorat kuchaytirildi.'],
+      ['Samarqand YUNESKO 43-sessiyasi', "O'zbekiston", 'Tarixiy shahrimiz jahon ta’lim, fan va madaniyat markaziga aylandi.'],
+    ],
+    gd: 'YUNESKO Bosh konferensiyasining 40 yildan so‘ng ilk bor Parijdan tashqarida — Samarqandda o‘tkazilishi va Orolbo‘yini yashillashtirish ishlari.',
+    fn: '“Mocha mousse” (issiq shokolad-jigarrang), tabiiy zig‘ir va jun matolar, ekologik zamonaviy minimalizm.',
+    fi: ['Issiq jigarrang va zaytun ranglar', 'Tabiiy jun va zig‘ir kiyimlar', 'Minimalist klassik paltolar', 'Qulay retro krossovkalar'],
+  },
+  {
+    y: 2026, tag: 'Bugungi tarix', hl: '2026-yil: O‘zbekiston Jahon chempionati maydonida!', pop: '8,27 mlrd',
+    ld: ['Iyun', 'sport', 'O‘zbekiston ilk bor FIFA Jahon chempionatida ishtirok etdi!', 'AQSh, Kanada va Meksika maydonlarida o‘tgan 2026-yilgi Jahon chempionatida ilk bor O‘zbekiston madhiyasi yangradi. Bu yil — yangi avlod, yashil texnologiyalar va ochiq O‘zbekistonning yorqin sahifasidir.'],
+    ev: [
+      ['Fevral', 'sport', 'Milan–Kortina Qishki Olimpiadasi', 'Italiyaning Alp tog‘larida XXV Qishki Olimpiya o‘yinlari bo‘lib o‘tdi.'],
+      ['Yil davomida', 'ozbekiston', 'Toshkentda Islom sivilizatsiyasi markazi', 'Buyuk allomalar merosini jamlagan zamonaviy ilmiy-ma’rifiy majmua faoliyat yuritmoqda.'],
+      ['Yil davomida', 'fan', 'Oyga qaytish — Artemis II missiyasi', 'Insoniyat yarim asrdan so‘ng yana astronavtlarni Oy atrofiga uchirish bosqichida.'],
+      ['Sentabr', 'ozbekiston', 'O‘zbekiston Mustaqilligining 35 yilligi', 'Mamlakatimiz bo‘ylab Mustaqillikning 35 yillik tantanalari keng nishonlandi!'],
+    ],
+    sg: [
+      ['Zamonaviy jahon pop va indi-soul xitlari', 'Global chartlar', 'Jahon', 'Pop', '2026-yilda jonli cholg‘ular va iliq retro ohanglar yana yetakchi.'],
+      ['Die With a Smile / APT. (davomiy xitlar)', 'Global ijrochilar', 'Jahon', 'Pop', 'Yil boshidan striming platformalarida yetakchilik qilgan.'],
+      ['Milliy zamonaviy to‘lqin', 'O‘zbek yosh ijodkorlari', "O'zbekiston", 'Pop / Indie', 'Milliy cholg‘ularni zamonaviy ovoz bilan uyg‘unlashtirgan qo‘shiqlar.'],
+    ],
+    sc: [
+      ['The Odyssey / Toy Story 5', 'Kristofer Nolan / Pixar', 'film', 'Epik / Animatsiya', '2026-yilning eng yirik va kutilgan jahon kino premyeralari.'],
+      ['Zamonaviy striming seriallari', 'Global platformalar', 'serial', 'Drama / Fantastika', 'Qisqa, chuqur syujetli va yuqori sifatli miniseriallar urfda.'],
+      ['“Tirik tarix” turkumi filmlari', 'O‘zbekfilm', 'ozbek', 'Tarixiy drama', 'Mustaqillikning 35 yilligiga bag‘ishlangan yangi milliy kino asarlari.'],
+    ],
+    pr: [
+      ['Xalq so‘zi', "O'zbekiston", 'O‘zbekiston Mustaqilligi — 35 yoshda!', 'Mahalla, ta’lim, raqamli iqtisodiyot va yashil energetikada yangi marralar.'],
+      ['Xalq so‘zi', "O'zbekiston", 'Jahon chempionati maydonida ilk bor O‘zbekiston bayrog‘i!', 'Butun dunyo muxlislari jamoamiz o‘yinini olqishladi.'],
+      ['The New York Times', 'Jahon', 'Insoniyat yarim asrdan keyin yana Oyga yo‘l olmoqda', 'Koinot tadqiqotlari xalqaro hamkorlikda davom etmoqda.'],
+    ],
+    q: ['Bugun yozayotgan har bir ezgu sahifamiz — ertangi avlodning faxrli tarixidir.', '2026-yil solnomasi'],
+    cb: [
+      ['O‘zbekiston futbol va shaxmat avlodi', 'Sportchilar', "O'zbekiston", 'Zamonaviy milliy libos, ishonchli nigoh va yuksak intilish.', '2026-yilda O‘zbekiston nomini butun sayyoraga tanitmoqda.'],
+      ['Yangi avlod ilm-fan va IT yoshlari', 'Muhandislar', "O'zbekiston", 'Minimalist zamonaviy uslub va ijodiy ruh.', 'Xalqaro olimpiadalar va startaplarda yangi yutuqlarga erishmoqda.'],
+      ['Christopher Nolan', 'Rejissyor', 'Jahon', 'Klassik jun palto, sharf va kinotasma sadoqati.', '“Odisseya” filmi bilan jahon kinosi diqqat markazida.'],
+    ],
+    ec: ['6 200 000 so‘m', '$5 800 / oy', '12 950 so‘m', '3 500 so‘m', '8 500 so‘m / l', '110 000 so‘m / kg', '70 000 so‘m', '5 000 so‘m', 1771, 729, '2026-yilgi taxminiy joriy o‘rtacha ko‘rsatkichlar.'],
+    lw: [
+      ['Mahallani rivojlantirish va jamiyatni yuksaltirish dasturi', "O'zbekiston", '2026-yilda hududlar obodonligi, ta’lim va yashil infratuzilma ustuvor etib belgilandi.'],
+      ['Raqamli xavfsizlik va yashil energetika tashabbuslari', 'Jahon', 'Qayta tiklanuvchi energiya va mas’uliyatli texnologiyalar kengaymoqda.'],
+    ],
+    gd: 'O‘zbekistonda 46-Jahon shaxmat olimpiadasini qabul qilishga tayyorgarlik va Orolbo‘yi mintaqasida yangi yashil o‘rmonzorlarning barpo etilishi.',
+    fn: 'Sokin klassika, tabiiy matolar, milliy adras-atlas detallarining zamonaviy kiyimlarga nafis uyg‘unlashuvi.',
+    fi: ['Milliy detallar + minimalizm', 'Chuqur ko‘k va bo‘z ranglar', 'Qulay keng klassik shimlar', 'Tabiiy paxta va jun matolar'],
+  },
+];
+
+export const YEARS_2016_2026: RawYearRecord[] = RAW.map(expandYear);
