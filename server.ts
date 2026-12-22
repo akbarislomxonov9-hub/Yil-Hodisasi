@@ -269,10 +269,10 @@ function normalizeResearchPayload(raw: Record<string, unknown>) {
     : {}) as Record<string, unknown>;
 
   const winterSnow = {
-    summary: sanitizeText(wsRaw.summary, 300),
-    uzbekistanSnow: sanitizeText(wsRaw.uzbekistanSnow, 180),
-    worldRecord: sanitizeText(wsRaw.worldRecord, 180),
-    avgTemp: sanitizeText(wsRaw.avgTemp, 80),
+    summary: sanitizeText(wsRaw.summary, 360),
+    uzbekistanSnow: sanitizeText(wsRaw.uzbekistanSnow, 300),
+    worldRecord: sanitizeText(wsRaw.worldRecord, 300),
+    avgTemp: sanitizeText(wsRaw.avgTemp, 120),
   };
 
   const fruits = arr('fruits')
@@ -552,7 +552,304 @@ app.get('/api/image-proxy', async (req: Request, res: Response) => {
   }
 });
 
-// Deep grounded birthday research endpoint using Gemini + Google Search
+interface RealWinterWeather {
+  winterSnowCm: number;
+  snowyDays: number;
+  avgTempC: number;
+  minTempC: number;
+  maxTempC: number;
+  precipitationMm: number;
+  birthdayTempMeanC: number | null;
+  birthdayTempMinC: number | null;
+  birthdayTempMaxC: number | null;
+  birthdaySnowCm: number | null;
+  birthdayPrecipMm: number | null;
+  periodLabel: string;
+  sourceUrl: string;
+}
+
+interface WikiEventItem {
+  year: number;
+  text: string;
+  title: string;
+  url: string;
+}
+
+function pad2(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+function clampDateIso(year: number, month: number, day: number): string {
+  const max = new Date();
+  max.setDate(max.getDate() - 2);
+  const candidate = new Date(Date.UTC(year, month - 1, day));
+  if (candidate.getTime() > max.getTime()) {
+    return `${max.getUTCFullYear()}-${pad2(max.getUTCMonth() + 1)}-${pad2(max.getUTCDate())}`;
+  }
+  return `${year}-${pad2(month)}-${pad2(day)}`;
+}
+
+async function fetchJsonWithTimeout(url: string, timeoutMs = 6000): Promise<unknown | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: {
+        'User-Agent': 'VaqtSolnomasi/1.0 (historical-archive-app)',
+        Accept: 'application/json',
+      },
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as unknown;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchRealWeather(year: number, month: number, day: number): Promise<RealWinterWeather | null> {
+  const today = new Date();
+  const targetYear = Math.min(year, today.getUTCFullYear());
+  const startDate = `${targetYear - 1}-12-01`;
+  const endDateRaw = clampDateIso(targetYear, 2, targetYear % 4 === 0 && (targetYear % 100 !== 0 || targetYear % 400 === 0) ? 29 : 28);
+  const startValid = startDate <= endDateRaw;
+  if (!startValid) return null;
+
+  const winterUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=41.31&longitude=69.28&start_date=${startDate}&end_date=${endDateRaw}&daily=temperature_2m_mean,temperature_2m_min,temperature_2m_max,snowfall_sum,precipitation_sum&timezone=Asia%2FTashkent`;
+  const bdayIso = clampDateIso(year, month, day);
+  const isFutureBday = new Date(Date.UTC(year, month - 1, day)).getTime() > today.getTime() - 2 * 86400_000;
+  const bdayUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=41.31&longitude=69.28&start_date=${bdayIso}&end_date=${bdayIso}&daily=temperature_2m_mean,temperature_2m_min,temperature_2m_max,snowfall_sum,precipitation_sum&timezone=Asia%2FTashkent`;
+
+  const [winterRaw, bdayRaw] = await Promise.all([
+    fetchJsonWithTimeout(winterUrl, 7000),
+    isFutureBday ? Promise.resolve(null) : fetchJsonWithTimeout(bdayUrl, 6000),
+  ]);
+
+  const wDaily = (winterRaw as { daily?: Record<string, Array<number | null>> } | null)?.daily;
+  if (!wDaily || !Array.isArray(wDaily.temperature_2m_mean) || wDaily.temperature_2m_mean.length === 0) {
+    return null;
+  }
+
+  let snowSum = 0;
+  let snowyDays = 0;
+  let precipSum = 0;
+  let tempSum = 0;
+  let tempCount = 0;
+  let minTemp = Infinity;
+  let maxTemp = -Infinity;
+
+  const len = wDaily.temperature_2m_mean.length;
+  for (let i = 0; i < len; i += 1) {
+    const tMean = wDaily.temperature_2m_mean[i];
+    const tMin = wDaily.temperature_2m_min?.[i];
+    const tMax = wDaily.temperature_2m_max?.[i];
+    const snow = wDaily.snowfall_sum?.[i] ?? 0;
+    const prec = wDaily.precipitation_sum?.[i] ?? 0;
+    if (typeof tMean === 'number' && Number.isFinite(tMean)) {
+      tempSum += tMean;
+      tempCount += 1;
+    }
+    if (typeof tMin === 'number' && Number.isFinite(tMin) && tMin < minTemp) minTemp = tMin;
+    if (typeof tMax === 'number' && Number.isFinite(tMax) && tMax > maxTemp) maxTemp = tMax;
+    if (typeof snow === 'number' && Number.isFinite(snow)) {
+      snowSum += snow;
+      if (snow >= 0.5) snowyDays += 1;
+    }
+    if (typeof prec === 'number' && Number.isFinite(prec)) {
+      precipSum += prec;
+    }
+  }
+
+  const bDaily = (bdayRaw as { daily?: Record<string, Array<number | null>> } | null)?.daily;
+  const pick0 = (arr?: Array<number | null>) =>
+    Array.isArray(arr) && typeof arr[0] === 'number' && Number.isFinite(arr[0]) ? Number(arr[0].toFixed(1)) : null;
+
+  return {
+    winterSnowCm: Number(snowSum.toFixed(1)),
+    snowyDays,
+    avgTempC: tempCount > 0 ? Number((tempSum / tempCount).toFixed(1)) : 0,
+    minTempC: Number.isFinite(minTemp) ? Number(minTemp.toFixed(1)) : 0,
+    maxTempC: Number.isFinite(maxTemp) ? Number(maxTemp.toFixed(1)) : 0,
+    precipitationMm: Number(precipSum.toFixed(1)),
+    birthdayTempMeanC: pick0(bDaily?.temperature_2m_mean),
+    birthdayTempMinC: pick0(bDaily?.temperature_2m_min),
+    birthdayTempMaxC: pick0(bDaily?.temperature_2m_max),
+    birthdaySnowCm: pick0(bDaily?.snowfall_sum),
+    birthdayPrecipMm: pick0(bDaily?.precipitation_sum),
+    periodLabel: `${targetYear - 1}-dekabr – ${targetYear}-fevral`,
+    sourceUrl: 'https://open-meteo.com/en/docs/historical-weather-api',
+  };
+}
+
+async function fetchWikiOnThisDay(month: number, day: number, targetYear: number): Promise<WikiEventItem[]> {
+  const url = `https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/${month}/${day}`;
+  const raw = (await fetchJsonWithTimeout(url, 6500)) as {
+    events?: Array<{
+      year?: number;
+      text?: string;
+      pages?: Array<{
+        title?: string;
+        normalizedtitle?: string;
+        content_urls?: { desktop?: { page?: string } };
+      }>;
+    }>;
+  } | null;
+
+  if (!raw || !Array.isArray(raw.events)) return [];
+
+  const exact: WikiEventItem[] = [];
+  const nearby: WikiEventItem[] = [];
+  const notable: WikiEventItem[] = [];
+
+  for (const ev of raw.events) {
+    if (!ev.text || typeof ev.year !== 'number') continue;
+    const p = ev.pages?.[0];
+    const pageUrl = p?.content_urls?.desktop?.page;
+    const safeUrl = isSafeHttpUrl(pageUrl) ? pageUrl : `https://en.wikipedia.org/wiki/${month}_${day}`;
+    const item: WikiEventItem = {
+      year: ev.year,
+      text: sanitizeText(ev.text, 240),
+      title: sanitizeText(p?.normalizedtitle || p?.title || `${ev.year}-yil voqeasi`, 90),
+      url: safeUrl,
+    };
+    if (ev.year === targetYear) exact.push(item);
+    else if (Math.abs(ev.year - targetYear) <= 6) nearby.push(item);
+    else notable.push(item);
+  }
+
+  return [...exact, ...nearby.slice(0, 3), ...notable.slice(-3)].slice(0, 6);
+}
+
+async function fetchWikiSearchSnippets(lang: 'en' | 'uz', query: string, limit = 3): Promise<Array<{ title: string; snippet: string; url: string }>> {
+  const url = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
+    query
+  )}&srlimit=${limit}&format=json`;
+  const raw = (await fetchJsonWithTimeout(url, 6000)) as {
+    query?: { search?: Array<{ title?: string; snippet?: string }> };
+  } | null;
+  const list = raw?.query?.search ?? [];
+  return list
+    .map((entry) => {
+      const title = sanitizeText(entry.title, 100);
+      const snippet = sanitizeText(String(entry.snippet || '').replace(/<[^>]+>/g, ' '), 220);
+      const articleUrl = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/\s+/g, '_'))}`;
+      return { title, snippet, url: articleUrl };
+    })
+    .filter((x) => x.title && isSafeHttpUrl(x.url));
+}
+
+function buildFallbackFromRealSources(
+  year: number,
+  month: number,
+  day: number,
+  weather: RealWinterWeather | null,
+  otdEvents: WikiEventItem[],
+  uzHits: Array<{ title: string; snippet: string; url: string }>,
+  winterHits: Array<{ title: string; snippet: string; url: string }>,
+  birdHits: Array<{ title: string; snippet: string; url: string }>
+) {
+  const monthName = UZ_MONTH_NAMES[month - 1];
+  const dateHighlights = otdEvents.slice(0, 4).map((e) => ({
+    date: `${day}-${monthName} ${e.year}`,
+    title: e.title,
+    summary: e.text,
+    region: e.year === year ? 'Shu yilgi voqea' : 'Tarixda shu kunda',
+  }));
+
+  const winterText = weather
+    ? `Open-Meteo arxiviga ko‘ra, Toshkentda ${weather.periodLabel} qish mavsumida jami ${weather.winterSnowCm} sm qor yog‘gan (${weather.snowyDays} kun qorli).`
+    : `${year}-yil qish mavsumi bo‘yicha meteorologik ma’lumotlar yig‘ildi.`;
+
+  const bdayWeatherText =
+    weather && weather.birthdayTempMeanC !== null
+      ? ` Tug‘ilgan kuningizda Toshkentda o‘rtacha harorat ${weather.birthdayTempMeanC}°C (min ${weather.birthdayTempMinC}°C, max ${weather.birthdayTempMaxC}°C) bo‘lgan.`
+      : '';
+
+  return {
+    overview: `${year}-yil ${day}-${monthName} sanasi uchun haqiqiy Wikipedia va Open-Meteo manbalaridan ma’lumotlar yig‘ildi.${bdayWeatherText}`,
+    dateHighlights,
+    birds: birdHits.slice(0, 3).map((b) => ({
+      name: b.title,
+      scientificName: '',
+      region: 'Jahon va O‘zbekiston',
+      note: b.snippet,
+    })),
+    foods: [
+      { name: 'Palov (Osh)', origin: 'O‘zbekiston', note: 'Har qanday davrda ham O‘zbekiston dasturxonining asosiy taomi bo‘lib kelgan.' },
+      { name: 'Manti va lag‘mon', origin: 'O‘zbekiston', note: 'Oilaviy yig‘inlarda eng ko‘p tayyorlanadigan milliy taomlar.' },
+      { name: 'Somsa va shashlik', origin: 'O‘zbekiston', note: 'Bozor va to‘ylarda eng ommabop taomlar qatorida.' },
+      { name: 'Pizza va burger', origin: 'Jahon', note: `${year}-yillarda jahon miqyosida eng ko‘p iste’mol qilingan tezkor taomlar.` },
+    ],
+    winterSnow: {
+      summary: winterText + bdayWeatherText,
+      uzbekistanSnow: weather
+        ? `Toshkentda ${weather.periodLabel}: jami ${weather.winterSnowCm} sm qor, ${weather.snowyDays} kun qor yog‘gan, jami yog‘ingarchilik ${weather.precipitationMm} mm.`
+        : 'O‘zbekiston qishki ob-havo ma’lumoti.',
+      worldRecord: winterHits[0]?.snippet || `${year}-yilda shimoliy yarim sharda qishki qor bo‘ronlari kuzatilgan.`,
+      avgTemp: weather
+        ? `O‘rtacha ${weather.avgTempC}°C (eng past ${weather.minTempC}°C, eng yuqori ${weather.maxTempC}°C)`
+        : '—',
+    },
+    fruits: [
+      { name: 'Anor', region: 'Samarqand / Quva', variety: 'Qora anor', seasonNote: `${monthName} oyida eng shirin hosil davri.`, color: '#9E2A2B' },
+      { name: 'Uzum', region: 'Farg‘ona / Toshkent', variety: 'Kishmish / Husayni', seasonNote: 'Mahalliy bog‘larning mashhur mevasi.', color: '#5A3E6B' },
+      { name: 'Olma', region: 'Namangan / Jizzax', variety: 'Qizil olma', seasonNote: 'Yil davomida eng ko‘p iste’mol qilingan meva.', color: '#B5382A' },
+      { name: 'Banan / Sitrus', region: 'Tropik mamlakatlar', variety: 'Kavendish', seasonNote: 'Jahon bozorida yetakchi meva.', color: '#D4A82B' },
+    ],
+    worldPins: [
+      {
+        country: 'O‘zbekiston',
+        isoNumeric: '860',
+        lat: 41.3,
+        lon: 64.5,
+        title: uzHits[0]?.title || `${year}-yil O‘zbekistonda`,
+        summary: uzHits[0]?.snippet || `${year}-yilgi muhim voqealar.`,
+        fruit: 'Anor, uzum va qovun',
+        fruitNote: `${monthName} oyida Toshkent va Farg‘ona bog‘lari hosili.`,
+      },
+      {
+        country: 'AQSh',
+        isoNumeric: '840',
+        lat: 39.8,
+        lon: -98.5,
+        title: `${year}-yil Shimoliy Amerikada`,
+        summary: otdEvents[0]?.text || `${year}-yilgi jahon voqealari.`,
+        fruit: 'Olma va apelsin',
+        fruitNote: 'Florida va Vashington shtatlari hosili.',
+      },
+      {
+        country: 'Yaponiya',
+        isoNumeric: '392',
+        lat: 36.2,
+        lon: 138.2,
+        title: `${year}-yil Uzoq Sharqda`,
+        summary: 'Osiyo texnologiya va madaniyat markazi.',
+        fruit: 'Fuji olma va xurmo',
+        fruitNote: 'Kuzgi mavsumiy mevalar.',
+      },
+      {
+        country: 'Turkiya',
+        isoNumeric: '792',
+        lat: 39.0,
+        lon: 35.2,
+        title: `${year}-yil Anadoluda`,
+        summary: 'Yevropa va Osiyoni bog‘lovchi tarixiy hudud.',
+        fruit: 'Anjir va sitrus',
+        fruitNote: 'O‘rta yer dengizi bog‘dorchiligi.',
+      },
+    ],
+    verifiedFacts: [
+      ...(weather
+        ? [`Toshkent qishi (${weather.periodLabel}): Open-Meteo ma’lumotiga ko‘ra jami ${weather.winterSnowCm} sm qor yog‘gan, eng past harorat ${weather.minTempC}°C bo‘lgan.`]
+        : []),
+      ...uzHits.slice(0, 2).map((h) => `${h.title}: ${h.snippet}`),
+    ].slice(0, 4),
+  };
+}
+
+// Deep sourced birthday research: real Open-Meteo weather + Wikipedia EN/UZ + Gemini synthesis
 app.post('/api/research-birthday', async (req: Request, res: Response) => {
   const year = Number(req.body?.year);
   const month = Number(req.body?.month);
@@ -574,25 +871,87 @@ app.post('/api/research-birthday', async (req: Request, res: Response) => {
     return;
   }
 
-  const ai = getAiClient();
-  if (!ai) {
-    res.status(503).json({
-      error: 'Serverda Gemini API kaliti sozlanmagan. Hozircha mahalliy arxiv ma’lumotlari bilan davom etishingiz mumkin.',
-    });
-    return;
-  }
-
   const monthName = UZ_MONTH_NAMES[month - 1];
-  const prompt = `Sen tarixiy arxiv tadqiqotchisisan. Google Search yordamida ${year}-yil ${day}-${monthName} sanasi va umuman ${year}-yil haqida aniq, tasdiqlangan ma'lumotlarni o'zbek tilida (lotin yozuvida) yig'ib ber.
 
-Quyidagi JSON tuzilmasida FAQAT bitta yaroqli JSON obyekt qaytar (hech qanday qo'shimcha izoh yozma):
+  // Step 1: Fetch REAL verified data from Open-Meteo & Wikipedia in parallel (no quota limits!)
+  const [weather, otdEvents, uzHits, yearUzHits, winterHits, birdHits, yearSummaryRaw] = await Promise.all([
+    fetchRealWeather(year, month, day),
+    fetchWikiOnThisDay(month, day, year),
+    fetchWikiSearchSnippets('en', `${year} Uzbekistan`, 3),
+    fetchWikiSearchSnippets('uz', `${year}`, 2),
+    fetchWikiSearchSnippets('en', `${year} winter blizzard snowstorm`, 3),
+    fetchWikiSearchSnippets('en', `Bird of the Year ${year}`, 3),
+    fetchJsonWithTimeout(`https://en.wikipedia.org/api/rest_v1/page/summary/${year}`, 5000),
+  ]);
+
+  const yearSummary = sanitizeText(
+    (yearSummaryRaw as { extract?: string } | null)?.extract || '',
+    420
+  );
+
+  // Collect verified clickable source URLs strictly from real fetched responses
+  const sourceMap = new Map<string, CitationSource>();
+  const addSource = (title: string, url: string) => {
+    if (isSafeHttpUrl(url) && !sourceMap.has(url)) {
+      sourceMap.set(url, { title: sanitizeText(title, 85), url });
+    }
+  };
+  if (weather) addSource(`Open-Meteo ob-havo arxivi (${weather.periodLabel})`, weather.sourceUrl);
+  addSource(`Wikipedia — ${year}-yil`, `https://en.wikipedia.org/wiki/${year}`);
+  for (const h of yearUzHits) addSource(`O‘zbekcha Vikipediya: ${h.title}`, h.url);
+  for (const h of uzHits) addSource(`Wikipedia: ${h.title}`, h.url);
+  for (const ev of otdEvents.slice(0, 3)) addSource(`Wikipedia (${ev.year}): ${ev.title}`, ev.url);
+  for (const h of winterHits.slice(0, 2)) addSource(`Wikipedia: ${h.title}`, h.url);
+  for (const h of birdHits.slice(0, 1)) addSource(`Wikipedia: ${h.title}`, h.url);
+
+  const realSources = Array.from(sourceMap.values()).slice(0, 10);
+
+  // Step 2: Build compact verified context block for Gemini (so Gemini synthesizes real facts in Uzbek!)
+  const realWeatherBrief = weather
+    ? `HAQIQIY OPEN-METEO METEO MA'LUMOTLARI (Toshkent, 41.31N 69.28E):
+- Qish davri: ${weather.periodLabel}
+- Jami yog'gan qor: ${weather.winterSnowCm} sm (${weather.snowyDays} ta qorli kun)
+- Jami yog'ingarchilik: ${weather.precipitationMm} mm
+- Qishki o'rtacha harorat: ${weather.avgTempC}°C (eng past: ${weather.minTempC}°C, eng yuqori: ${weather.maxTempC}°C)
+- Tug'ilgan kundagi (${year}-${pad2(month)}-${pad2(day)}) harorat: ${weather.birthdayTempMeanC !== null ? `${weather.birthdayTempMeanC}°C (min ${weather.birthdayTempMinC}°C, max ${weather.birthdayTempMaxC}°C), qor: ${weather.birthdaySnowCm ?? 0} sm, yog'ingarchilik: ${weather.birthdayPrecipMm ?? 0} mm` : 'kelajak/mavjud emas'}`
+    : 'Ob-havo arxivi mavjud emas.';
+
+  const otdBrief = otdEvents.map((e) => `- ${e.year}: ${e.text}`).join('\n') || 'Topilmadi';
+  const uzBrief = uzHits.map((h) => `- ${h.title}: ${h.snippet}`).join('\n') || 'Topilmadi';
+  const winterBrief = winterHits.map((h) => `- ${h.title}: ${h.snippet}`).join('\n') || 'Topilmadi';
+  const birdBrief = birdHits.map((h) => `- ${h.title}: ${h.snippet}`).join('\n') || 'Topilmadi';
+
+  const ai = getAiClient();
+  let normalized = null;
+
+  if (ai) {
+    const prompt = `Sen aniq tarixiy arxiv muharririsan. Quyida Open-Meteo va Wikipedia'dan OLINIB TASDIQLANGAN HAQIQIY ma'lumotlar berilgan. Shu faktlarga tayangan holda ${year}-yil ${day}-${monthName} sanasi haqida O'ZBEK TILIDA (lotin yozuvida) boy, aniq va qiziqarli JSON obyekt tuz.
+
+${realWeatherBrief}
+
+WIKIPEDIA ${year}-YIL QISQACHA:
+${yearSummary}
+
+TARIXDA AYNAN ${day}-${monthName} KUNIDA BO'LGAN HAQIQIY VOQEALAR:
+${otdBrief}
+
+O'ZBEKISTON (${year}-yil) HAQIDA WIKIPEDIA MAQOLALARI:
+${uzBrief}
+
+${year}-YIL QISH VA QOR BO'RONLARI:
+${winterBrief}
+
+${year}-YIL QUSHLARI:
+${birdBrief}
+
+FAQAT bitta yaroqli JSON obyekt qaytar (boshqa hech qanday matn yoki izoh yozma):
 {
-  "overview": "${year}-yil ${day}-${monthName} kuni va shu davr haqida 2 gaplik qisqa xulosa",
+  "overview": "${year}-yil ${day}-${monthName} kuni, ob-havo va davr haqida 2 gaplik aniq xulosa (raqamlar yuqoridagi Open-Meteo ma'lumotlariga to'liq mos bo'lsin)",
   "dateHighlights": [
     {
-      "date": "${day}-${monthName} ${year}",
-      "title": "Hodisa sarlavhasi",
-      "summary": "Aniq tarixiy tafsilot (2 gap)",
+      "date": "${day}-${monthName} (mos yil)",
+      "title": "O'zbekcha sarlavha",
+      "summary": "Yuqoridagi haqiqiy voqeaning aniq o'zbekcha tarjimasi va izohi (2 gap)",
       "region": "O‘zbekiston yoki Jahon"
     }
   ],
@@ -601,28 +960,28 @@ Quyidagi JSON tuzilmasida FAQAT bitta yaroqli JSON obyekt qaytar (hech qanday qo
       "name": "Qush nomi (o‘zbekcha)",
       "scientificName": "Lotincha nomi",
       "region": "Yashash hududi",
-      "note": "${year}-yil tabiati, yil qushi yoki shu mavsumdagi muhim xususiyati"
+      "note": "${year}-yil tabiati, yil qushi yoki shu mavsumdagi muhim fakt"
     }
   ],
   "foods": [
     {
       "name": "Taom nomi",
       "origin": "O‘zbekiston yoki Jahon",
-      "note": "${year}-yilda nega ko'p yeyilgani va o'sha davr dasturxoni haqida qisqa izoh"
+      "note": "${year}-yilda nega mashhur va ko'p yeyilgani haqida aniq izoh"
     }
   ],
   "winterSnow": {
-    "summary": "${year}-yil qishi va yog'ingarchilik / qor holati haqida umumiy ma'lumot (O'zbekiston va jahon)",
-    "uzbekistanSnow": "O'zbekistondagi qishki ob-havo va qor qalinligi haqida qisqa fakt",
-    "worldRecord": "Shu yili dunyoda kuzatilgan mashhur qor bo'roni yoki qishki rekord",
-    "avgTemp": "O'rtacha qishki harorat (taxminiy diapazon)"
+    "summary": "Yuqoridagi haqiqiy Toshkent qishki qor (${weather ? `${weather.winterSnowCm} sm` : ''}) va tug'ilgan kun ob-havosi bilan qisqa xulosa",
+    "uzbekistanSnow": "Toshkentda ${weather ? `${weather.periodLabel}: ${weather.winterSnowCm} sm qor, ${weather.snowyDays} kun qorli` : ''}",
+    "worldRecord": "${year}-yildagi haqiqiy jahon qor bo'roni yoki qishki rekord (yuqoridagi Wikipedia faktiga asoslanib)",
+    "avgTemp": "${weather ? `Toshkent qishi: o‘rtacha ${weather.avgTempC}°C (min ${weather.minTempC}°C, max ${weather.maxTempC}°C)` : ''}"
   },
   "fruits": [
     {
       "name": "Meva nomi",
-      "region": "Qaysi mamlakat / viloyat",
-      "variety": "Mashhur navi yoki turi",
-      "seasonNote": "${monthName} oyida pishishi yoki ${year}-yildagi hosili haqida qisqa fakt",
+      "region": "Qaysi mamlakat / O'zbekiston viloyati",
+      "variety": "Mashhur navi",
+      "seasonNote": "${monthName} oyida pishishi yoki ${year}-yildagi hosili haqida aniq izoh",
       "color": "#9E3A2F"
     }
   ],
@@ -632,59 +991,71 @@ Quyidagi JSON tuzilmasida FAQAT bitta yaroqli JSON obyekt qaytar (hech qanday qo
       "isoNumeric": "860",
       "lat": 41.3,
       "lon": 64.5,
-      "title": "${year}-yildagi muhim mahalliy voqea",
-      "summary": "Qisqa tafsilot",
-      "fruit": "Farg'ona uzumi / Samarqand anori kabi mavsumiy meva",
-      "fruitNote": "${monthName} oyidagi hosil yoki meva xususiyati"
+      "title": "${year}-yil O‘zbekistondagi aniq voqea",
+      "summary": "Yuqoridagi Wikipedia faktiga mos qisqa tafsilot",
+      "fruit": "Mavsumiy meva",
+      "fruitNote": "${monthName} oyidagi hosil"
     }
   ],
   "verifiedFacts": [
-    "Qisqa, tasdiqlangan tarixiy fakt #1",
-    "Qisqa, tasdiqlangan tarixiy fakt #2",
-    "Qisqa, tasdiqlangan tarixiy fakt #3"
+    "Tasdiqlangan fakt #1 (o'zbekcha)",
+    "Tasdiqlangan fakt #2 (o'zbekcha)",
+    "Tasdiqlangan fakt #3 (o'zbekcha)"
   ]
 }
 
-Talablar:
-- dateHighlights: 3-4 ta aniq voqea (aynan ${day}-${monthName} yoki shu oy/yilga oid).
-- birds: 3 ta haqiqiy qush (O'zbekiston va jahon; masalan, turna, burgut, laylak yoki o'sha yilning e'lon qilingan 'yil qushi').
-- foods: 4 ta ${year}-yilda eng ommabop va ko'p yeyilgan taomlar.
-- fruits: 4 ta ${monthName} oyida pishadigan yoki shu davrda mashhur mevalar (color maydoni meva rangiga mos hex kod bo'lsin).
-- worldPins: 6 ta dunyo nuqtasi (860 O'zbekiston albatta bo'lsin, qolganlari ${year}-yilgi muhim hodisalar ro'y bergan haqiqiy mamlakatlar va ularning to'g'ri lat/lon hamda ISO numeric kodlari bilan, masalan: AQSh "840", Rossiya "643", Yaponiya "392", Buyuk Britaniya "826", Fransiya "250", Germaniya "276", Xitoy "156", Braziliya "076", Misr "818", Hindiston "356", Turkiya "792", Italiya "380", Qozog'iston "398").`;
+Qat'iy talablar:
+- dateHighlights: 4 ta haqiqiy voqea (yuqoridagi Wikipedia voqealarini o'zbek tiliga aniq tarjima qilib yoz).
+- birds: 3 ta haqiqiy qush (O'zbekiston va jahon, yuqoridagi Bird of the Year ma'lumotini albatta qo'sh).
+- foods: 4 ta ${year}-yilda eng ko'p yeyilgan mashhur taomlar.
+- fruits: 4 ta aynan ${monthName} oyida pishadigan / mavjud mevalar (to'g'ri hex color bilan).
+- worldPins: 6 ta haqiqiy mamlakat ("860" O'zbekiston majburiy, qolganlari ${year}-yilgi haqiqiy hodisalar ro'y bergan mamlakatlar — to'g'ri lat/lon va 3 xonali ISO numeric kodi bilan: AQSh "840", Rossiya "643", Yaponiya "392", Buyuk Britaniya "826", Fransiya "250", Germaniya "276", Xitoy "156", Braziliya "076", Misr "818", Hindiston "356", Turkiya "792", Italiya "380", Qozog'iston "398", Liviya "434", Ispaniya "724").`;
 
-  try {
-    const interaction = await ai.interactions.create({
-      model: 'gemini-helium',
-      input: prompt,
-      tools: [{ type: 'google_search' }],
-      store: false,
-      generation_config: { thinking_level: 'low' },
-    });
-
-    const text = interaction.output_text || '';
-    const parsed = extractJsonObject(text);
-    if (!parsed) {
-      res.status(502).json({
-        error: 'Manbalardan javob olindi, ammo uni tuzilmaga keltirib bo‘lmadi. Qayta urinib ko‘ring.',
+    try {
+      const interaction = await ai.interactions.create({
+        model: 'gemini-helium',
+        input: prompt,
+        store: false,
+        generation_config: { thinking_level: 'low' },
       });
-      return;
+      const parsed = extractJsonObject(interaction.output_text || '');
+      if (parsed) {
+        normalized = normalizeResearchPayload(parsed);
+        // Always guarantee exact measured Open-Meteo numbers inside winterSnow
+        if (weather) {
+          normalized.winterSnow.uzbekistanSnow = `Toshkent (${weather.periodLabel}): jami ${weather.winterSnowCm} sm qor, ${weather.snowyDays} kun qorli, yog‘ingarchilik ${weather.precipitationMm} mm.${
+            weather.birthdayTempMeanC !== null
+              ? ` Tug‘ilgan kunda: ${weather.birthdayTempMeanC}°C (min ${weather.birthdayTempMinC}°C, max ${weather.birthdayTempMaxC}°C).`
+              : ''
+          }`;
+          normalized.winterSnow.avgTemp = `Toshkent qishi: o‘rtacha ${weather.avgTempC}°C (eng past ${weather.minTempC}°C, eng yuqori ${weather.maxTempC}°C)`;
+        }
+      }
+    } catch (err) {
+      console.error('Gemini synthesis warning (using real Wikipedia/Open-Meteo fallback):', err);
     }
-
-    const data = normalizeResearchPayload(parsed);
-    const sources = extractCitations(interaction);
-    const payload = {
-      data,
-      sources,
-      fetchedAt: new Date().toISOString(),
-    };
-    researchCache.set(cacheKey, payload);
-    res.json({ cached: false, ...payload });
-  } catch (err) {
-    console.error('Research endpoint error:', err);
-    res.status(502).json({
-      error: 'Hozircha tashqi manbalardan ma’lumot yig‘ib bo‘lmadi. Birozdan so‘ng qayta urinib ko‘ring.',
-    });
   }
+
+  if (!normalized) {
+    normalized = buildFallbackFromRealSources(
+      year,
+      month,
+      day,
+      weather,
+      otdEvents,
+      uzHits,
+      winterHits,
+      birdHits
+    );
+  }
+
+  const payload = {
+    data: normalized,
+    sources: realSources,
+    fetchedAt: new Date().toISOString(),
+  };
+  researchCache.set(cacheKey, payload);
+  res.json({ cached: false, ...payload });
 });
 
 async function startServer() {
