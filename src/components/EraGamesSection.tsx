@@ -17,6 +17,7 @@ import {
   type FamousEraGame,
   type PlayableGameId,
 } from '../data/eraGames';
+import { getSolnomaFacts, isMeaningfulValue } from '../data/solnomaFacts';
 import { fetchCelebrityPhotoClientSide } from '../utils/clientResearch';
 import { PongGame } from './games/PongGame';
 import { SnakeGame } from './games/SnakeGame';
@@ -142,6 +143,8 @@ async function fetchRealGamePreview(wikiTitle: string): Promise<Omit<RealGameSou
 
 export function EraGamesSection({ year }: EraGamesSectionProps) {
   const eraInfo = useMemo(() => getEraGamesInfo(year), [year]);
+  const csvFacts = useMemo(() => getSolnomaFacts(year), [year]);
+  const csvGame = csvFacts && isMeaningfulValue(csvFacts.famousGame) ? csvFacts.famousGame : null;
   const [sourcesByTitle, setSourcesByTitle] = useState<Record<string, RealGameSource>>({});
   const [selectedTitle, setSelectedTitle] = useState<string>(eraInfo.games[0].title);
   const [stageMode, setStageMode] = useState<'preview' | 'play'>('preview');
@@ -209,6 +212,14 @@ export function EraGamesSection({ year }: EraGamesSectionProps) {
               Huddi jonli dunyo xaritasi kabi doim ochiq ko‘rinish: o‘ngdagi o‘yinlardan birini tanlang — haqiqiy manbadagi surat, tavsif, Internet Archive va YouTube preview shu yerning o‘zida darhol ochiladi.
             </p>
           </div>
+          {csvGame && (
+            <div className="bg-paper-warm border border-lapis/40 px-4 py-3 shrink-0">
+              <p className="text-[10px] font-mono text-lapis uppercase">
+                {year}-yil pasporti · Taniqli o‘yin
+              </p>
+              <p className="font-serif text-base font-bold text-ink mt-0.5">{csvGame}</p>
+            </div>
+          )}
         </div>
 
         {/* Always-open Live Preview Layout mirroring WorldMapSection */}

@@ -37,6 +37,7 @@ export function HeroSection({
   const [draftDay, setDraftDay] = useState(birthDate.day);
   const [draftMonth, setDraftMonth] = useState(birthDate.month);
   const [draftYear, setDraftYear] = useState(birthDate.year);
+  const [clampedNotice, setClampedNotice] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -47,7 +48,22 @@ export function HeroSection({
 
   const maxDay = getDaysInMonth(draftYear, draftMonth);
   const safeDraftDay = Math.min(draftDay, maxDay);
-  const dayExceedsMonth = draftDay > maxDay;
+
+  const applyDraftDate = (nextDay: number, nextMonth: number, nextYear: number) => {
+    const nextMaxDay = getDaysInMonth(nextYear, nextMonth);
+    const clamped = Math.min(nextDay, nextMaxDay);
+    setDraftDay(clamped);
+    setDraftMonth(nextMonth);
+    setDraftYear(nextYear);
+    if (nextDay > nextMaxDay) {
+      setClampedNotice(
+        `${UZBEK_MONTHS[nextMonth - 1]} oyida ${nextMaxDay} kun bor — ${nextMaxDay}-sana tanlandi.`
+      );
+    } else {
+      setClampedNotice(null);
+    }
+    onChangeDate({ day: clamped, month: nextMonth, year: nextYear });
+  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -61,10 +77,7 @@ export function HeroSection({
   };
 
   const handleQuickYear = (year: number) => {
-    const clampedDay = Math.min(draftDay, getDaysInMonth(year, draftMonth));
-    setDraftYear(year);
-    setDraftDay(clampedDay);
-    onChangeDate({ day: clampedDay, month: draftMonth, year });
+    applyDraftDate(draftDay, draftMonth, year);
   };
 
   const handleStepYear = (delta: number) => {
@@ -172,7 +185,7 @@ export function HeroSection({
                   <select
                     id="birth-day"
                     value={draftDay}
-                    onChange={(e) => setDraftDay(Number(e.target.value))}
+                    onChange={(e) => applyDraftDate(Number(e.target.value), draftMonth, draftYear)}
                     className="w-full h-11 px-3 bg-paper border border-rule text-sm font-mono tabular-nums text-ink focus:border-lapis"
                   >
                     {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
@@ -190,7 +203,7 @@ export function HeroSection({
                   <select
                     id="birth-month"
                     value={draftMonth}
-                    onChange={(e) => setDraftMonth(Number(e.target.value))}
+                    onChange={(e) => applyDraftDate(draftDay, Number(e.target.value), draftYear)}
                     className="w-full h-11 px-3 bg-paper border border-rule text-sm text-ink focus:border-lapis"
                   >
                     {UZBEK_MONTHS.map((name, idx) => (
@@ -209,10 +222,7 @@ export function HeroSection({
                     ref={yearInputRef}
                     id="birth-year"
                     value={draftYear}
-                    onChange={(e) => {
-                      const y = Number(e.target.value);
-                      setDraftYear(y);
-                    }}
+                    onChange={(e) => applyDraftDate(draftDay, draftMonth, Number(e.target.value))}
                     className="w-full h-11 px-3 bg-paper border border-rule text-sm font-mono tabular-nums text-ink focus:border-lapis"
                   >
                     {AVAILABLE_YEARS.map((y) => (
@@ -224,9 +234,9 @@ export function HeroSection({
                 </div>
               </div>
 
-              {dayExceedsMonth && (
+              {clampedNotice && (
                 <p className="mb-3 text-xs text-crimson font-mono">
-                  {UZBEK_MONTHS[draftMonth - 1]} oyida {maxDay} kun bor — hisoblashda {maxDay}-sana ishlatiladi yoki 31 kunli oyni tanlang.
+                  {clampedNotice}
                 </p>
               )}
 
@@ -236,7 +246,7 @@ export function HeroSection({
                     type="submit"
                     className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-medium text-paper-pure bg-lapis hover:bg-lapis-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <span>Boshlash (~1 daqiqa)</span>
+                    <span>Boshlash (~10 soniya)</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
 
@@ -268,7 +278,7 @@ export function HeroSection({
                 </div>
               </div>
               <p className="mt-3 text-xs text-ink-soft">
-                “Boshlash” bosilsa qushlar, eng ko‘p yeyilgan taomlar, qishki qor va mavsumiy mevalar haqiqiy manbalardan ~1 daqiqa ichida to‘liq yig‘iladi (ungacha rasm chizish, kofe va o‘yincha tayyor).
+                “Boshlash” bosilsa qushlar, eng ko‘p yeyilgan taomlar, qishki qor va mavsumiy mevalar haqiqiy manbalardan ~10 soniya ichida to‘liq yig‘iladi (ungacha rasm chizish, kofe va o‘yincha tayyor).
               </p>
             </form>
           </div>
@@ -292,13 +302,17 @@ export function HeroSection({
         <div className="mt-10 pt-6 border-t border-rule grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0">
           <div className="lg:pr-6 lg:border-r lg:border-rule">
             <p className="text-xs text-ink-soft mb-1">Yosh va o‘tgan kunlar</p>
-            <p className="font-serif text-xl sm:text-2xl font-semibold text-ink tabular-nums">
-              {stats.isFuture ? 'Kelgusi sana' : `${stats.ageYears} yosh`}
+            <p className="font-serif text-lg sm:text-xl font-semibold text-ink tabular-nums">
+              {stats.isFuture
+                ? 'Kelgusi sana'
+                : stats.totalDays === 0
+                  ? 'Bugun tug‘ilgan'
+                  : `${stats.ageYears} yosh, ${stats.ageMonths} oy, ${stats.ageDays} kun`}
             </p>
             <p className="text-xs font-mono text-ink-muted tabular-nums mt-0.5">
               {stats.isFuture
-                ? 'Hali kelmagan'
-                : `${formatUzNumber(stats.totalDays)} kun · ~${formatUzNumber(stats.heartbeatsMillions)} mln yurak urishi`}
+                ? `Bu sanagacha ${formatUzNumber(stats.daysUntilBirth)} kun qoldi`
+                : `${formatUzNumber(stats.totalDays)} kun · ${formatUzNumber(stats.totalWeeks)} hafta · ${formatUzNumber(stats.totalHours)} soat`}
             </p>
           </div>
 
@@ -308,7 +322,11 @@ export function HeroSection({
               {stats.weekday}
             </p>
             <p className="text-xs font-mono text-ink-muted tabular-nums mt-0.5">
-              Keyingi tug‘ilgan kungacha {stats.nextBirthdayDays} kun
+              {stats.isBirthdayToday
+                ? 'Bugun tug‘ilgan kuningiz!'
+                : stats.isFuture
+                  ? `${stats.referenceDateLabel} dan keyin`
+                  : `Keyingi tug‘ilgan kungacha ${formatUzNumber(stats.nextBirthdayDays)} kun (${stats.nextAge} yosh)`}
             </p>
           </div>
 
@@ -332,6 +350,10 @@ export function HeroSection({
             </p>
           </div>
         </div>
+        <p className="mt-3 text-[11px] font-mono text-ink-soft text-right tabular-nums">
+          Hisob sanasi: {stats.referenceDateLabel} (Toshkent vaqti)
+          {!stats.isFuture && ` · ~${formatUzNumber(stats.heartbeatsMillions)} mln yurak urishi`}
+        </p>
       </div>
     </section>
   );

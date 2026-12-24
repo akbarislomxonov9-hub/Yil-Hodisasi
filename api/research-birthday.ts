@@ -59,8 +59,8 @@ async function fetchRealWeather(year: number, month: number, day: number): Promi
   const bdayUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=41.31&longitude=69.28&start_date=${bdayIso}&end_date=${bdayIso}&daily=temperature_2m_mean,temperature_2m_min,temperature_2m_max,snowfall_sum,precipitation_sum&timezone=Asia%2FTashkent`;
 
   const [winterRaw, bdayRaw] = await Promise.all([
-    fetchJsonWithTimeout(winterUrl, 7000),
-    isFutureBday ? Promise.resolve(null) : fetchJsonWithTimeout(bdayUrl, 6000),
+    fetchJsonWithTimeout(winterUrl, 4500),
+    isFutureBday ? Promise.resolve(null) : fetchJsonWithTimeout(bdayUrl, 4000),
   ]);
 
   const wDaily = (winterRaw as { daily?: Record<string, Array<number | null>> } | null)?.daily;
@@ -118,7 +118,7 @@ async function fetchRealWeather(year: number, month: number, day: number): Promi
 
 async function fetchWikiOnThisDay(month: number, day: number, targetYear: number): Promise<WikiEventItem[]> {
   const url = `https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/${month}/${day}`;
-  const raw = (await fetchJsonWithTimeout(url, 6500)) as {
+  const raw = (await fetchJsonWithTimeout(url, 4000)) as {
     events?: Array<{
       year?: number;
       text?: string;
@@ -156,7 +156,7 @@ async function fetchWikiSearch(lang: 'en' | 'uz', query: string, limit = 3) {
   const url = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
     query
   )}&srlimit=${limit}&format=json`;
-  const raw = (await fetchJsonWithTimeout(url, 6000)) as {
+  const raw = (await fetchJsonWithTimeout(url, 4000)) as {
     query?: { search?: Array<{ title?: string; snippet?: string }> };
   } | null;
   const list = raw?.query?.search ?? [];
@@ -445,7 +445,7 @@ export default async function handler(req: ApiReq, res: ApiRes): Promise<void> {
     fetchWikiSearch('uz', `${year}`, 2),
     fetchWikiSearch('en', `${year} winter blizzard snowstorm`, 3),
     fetchWikiSearch('en', `Bird of the Year ${year}`, 3),
-    fetchJsonWithTimeout(`https://en.wikipedia.org/api/rest_v1/page/summary/${year}`, 5000),
+    fetchJsonWithTimeout(`https://en.wikipedia.org/api/rest_v1/page/summary/${year}`, 3500),
   ]);
 
   const yearSummary = sanitizeText((yearSummaryRaw as { extract?: string } | null)?.extract || '', 420);
@@ -498,15 +498,17 @@ Maydonlar:
 }
 Talab: dateHighlights 4 ta, birds 3 ta, foods 4 ta, fruits 4 ta (${monthName} oyiga mos), worldPins 6 ta ("860" O'zbekiston majburiy).`;
 
+    let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
     try {
       const geminiPromise = ai.interactions.create({
-        model: 'gemini-helium',
+        model: 'gemini-3.5-flash-lite',
         input: prompt,
         store: false,
-        generation_config: { thinking_level: 'low' },
+        generation_config: { thinking_level: 'minimal' },
+        response_format: { type: 'text', mime_type: 'application/json' },
       });
       const timeoutPromise = new Promise<never>((_, reject) => {
-        setTimeout(() => reject(new Error('Gemini timeout (20s)')), 20000);
+        timeoutHandle = setTimeout(() => reject(new Error('Gemini timeout (6s)')), 6000);
       });
       const interaction = await Promise.race([geminiPromise, timeoutPromise]);
       const parsed = extractJsonObject(interaction.output_text || '');
@@ -522,7 +524,9 @@ Talab: dateHighlights 4 ta, birds 3 ta, foods 4 ta, fruits 4 ta (${monthName} oy
         }
       }
     } catch (err) {
-      console.error('Vercel Gemini synthesis fallback:', err);
+      console.warn('Vercel Gemini synthesis fallback:', err instanceof Error ? err.message : String(err));
+    } finally {
+      if (timeoutHandle) clearTimeout(timeoutHandle);
     }
   }
 

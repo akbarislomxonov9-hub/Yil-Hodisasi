@@ -76,7 +76,7 @@ export const UZBEK_WEEKDAYS = [
 ];
 
 export function getDaysInMonth(year: number, month: number): number {
-  return new Date(year, month, 0).getDate();
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
 
 export function getYearChronicle(year: number): YearChronicle {

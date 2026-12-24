@@ -11,7 +11,11 @@ export function NewspaperSection({ birthDate, chronicle }: NewspaperSectionProps
   const [regionFilter, setRegionFilter] = useState<'barchasi' | 'Jahon' | "O'zbekiston">('barchasi');
   const stats = getPersonalStats(birthDate);
 
-  const issueNumber = (birthDate.year - 1900) * 365 + (birthDate.month - 1) * 30 + birthDate.day;
+  const issueNumber =
+    Math.round(
+      (Date.UTC(birthDate.year, birthDate.month - 1, birthDate.day) - Date.UTC(1800, 0, 1)) /
+        86_400_000
+    ) + 1;
   const formattedIssueDate = `${stats.weekday}, ${birthDate.day}-${UZBEK_MONTHS_GENITIVE[birthDate.month - 1]}, ${birthDate.year}-yil`;
 
   const visibleArticles =

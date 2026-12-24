@@ -493,8 +493,8 @@ export function ResearchLoadingModal({
   if (!open) return null;
 
   const dateText = `${birthDate.year}-yil, ${birthDate.day}-${UZBEK_MONTHS_GENITIVE[birthDate.month - 1]}`;
-  const stepIndex = Math.min(PROGRESS_STEPS.length - 1, Math.floor(elapsedSec / 6));
-  const targetSec = 60;
+  const stepIndex = Math.min(PROGRESS_STEPS.length - 1, Math.floor(elapsedSec / 2));
+  const targetSec = 10;
   const remainingSec = Math.max(0, targetSec - elapsedSec);
   const remMins = Math.floor(remainingSec / 60);
   const remSecs = remainingSec % 60;
@@ -523,7 +523,7 @@ export function ResearchLoadingModal({
               </p>
               <h2 id="research-modal-title" className="font-serif text-lg sm:text-xl font-bold text-ink truncate">
                 {status === 'loading'
-                  ? '1 daqiqa ichida to‘liq yig‘ilmoqda...'
+                  ? '~10 soniya ichida to‘liq yig‘ilmoqda...'
                   : status === 'done'
                     ? 'Solnoma yangi manbalar bilan boyitildi'
                     : 'Tashqi manbaga ulanib bo‘lmadi'}

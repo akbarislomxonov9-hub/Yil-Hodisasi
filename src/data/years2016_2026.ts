@@ -361,7 +361,7 @@ const RAW: CompactYear[] = [
     ev: [
       ['Kuz', 'ozbekiston', 'Toshkentda Islom sivilizatsiyasi markazi va Olimpia shaharchasi', 'Ulkan madaniy va sport majmualari foydalanishga tayyorlandi.'],
       ['Yanvar', 'ozbekiston', '2025-yil — Atrof-muhitni asrash va “yashil” iqtisodiyot yili', 'Quyosh elektr stansiyalari, elektromobillar va millionlab daraxt ekish loyihalari kuchaydi.'],
-      ['Noyabr', 'sport', 'Abduqodir Husanov Manchester Sitida!', '20 yoshli o‘zbek himoyachisi Angliya Premyer-ligasiga o‘tgan ilk o‘zbekistonlik futbolchi bo‘ldi!'],
+      ['Yanvar', 'sport', 'Abduqodir Husanov Manchester Sitida!', '20 yoshli o‘zbek himoyachisi (11-yanvar kelishuvi) Angliya Premyer-ligasiga o‘tgan ilk o‘zbekistonlik futbolchi bo‘ldi!'],
       ['Bahor', 'fan', 'Quyosh va shamol energiyasi rekordi', 'Dunyoda qayta tiklanuvchi energiya ulushi tarixiy maksimumga yetdi.'],
     ],
     sg: [

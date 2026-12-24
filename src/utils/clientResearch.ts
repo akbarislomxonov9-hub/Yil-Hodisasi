@@ -15,7 +15,7 @@ function clampDateIso(year: number, month: number, day: number): string {
   return `${year}-${pad2(month)}-${pad2(day)}`;
 }
 
-async function fetchJsonSafe(url: string, timeoutMs = 7000): Promise<unknown | null> {
+async function fetchJsonSafe(url: string, timeoutMs = 4500): Promise<unknown | null> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeoutMs);
   try {

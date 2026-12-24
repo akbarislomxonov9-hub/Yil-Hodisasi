@@ -1,8 +1,9 @@
 import { jsPDF } from 'jspdf';
 import { Muxer, ArrayBufferTarget } from 'mp4-muxer';
 import { UZBEK_MONTHS_GENITIVE, type BirthDate, type YearChronicle } from '../data';
+import { getSolnomaFacts, isMeaningfulValue } from '../data/solnomaFacts';
 import type { BirthdayResearchResponse, CelebrityPhotoResult } from '../data/liveTypes';
-import type { PersonalStats } from './astronomy';
+import { formatUzNumber, type PersonalStats } from './astronomy';
 import { renderEraAudioBuffer, renderEraAudioWavBlob } from './eraAudio';
 
 export interface ExportContext {
@@ -42,6 +43,7 @@ function formatDateText(d: BirthDate): string {
 
 export function buildSlidesForChronicle(ctx: ExportContext): SlideDescriptor[] {
   const { birthDate, chronicle, research, celebrityPhotos } = ctx;
+  const csvFacts = getSolnomaFacts(chronicle.year);
   const dateText = formatDateText(birthDate);
   const slides: SlideDescriptor[] = [
     {
@@ -51,7 +53,7 @@ export function buildSlidesForChronicle(ctx: ExportContext): SlideDescriptor[] {
       subtitle: `${dateText} · ${ctx.stats.weekday}`,
       bullets: [
         chronicle.headline,
-        `Yer aholisi: ${chronicle.population} · Muchal: ${ctx.stats.muchal} · Burj: ${ctx.stats.zodiac}`,
+        `Yer aholisi: ${csvFacts ? `${csvFacts.worldPopulationBln} mlrd` : chronicle.population} · Muchal: ${ctx.stats.muchal} · Burj: ${ctx.stats.zodiac}`,
       ],
       theme: 'lapis',
       footer: `Vaqt Solnomasi · ${chronicle.year}`,
@@ -68,6 +70,36 @@ export function buildSlidesForChronicle(ctx: ExportContext): SlideDescriptor[] {
       theme: 'paper',
       footer: 'Tarixiy solnoma',
     },
+    ...(csvFacts
+      ? [
+          {
+            id: 'passport',
+            kicker: 'PASPORT · 1800–2026 ARXIVI',
+            title: `${chronicle.year}-yil pasporti`,
+            subtitle: csvFacts.keyEvent,
+            bullets: [
+              `Asr: ${csvFacts.century}-asr · Kabisa yili: ${csvFacts.isLeapYear} · 1-yanvar: ${csvFacts.jan1Weekday}`,
+              `AQSh prezidenti: ${csvFacts.usPresident}${isMeaningfulValue(csvFacts.bukharaEmir) ? ` · Buxoro amiri: ${csvFacts.bukharaEmir}` : ''}`,
+              [
+                isMeaningfulValue(csvFacts.chessChampion) ? `Shaxmat: ${csvFacts.chessChampion}` : '',
+                isMeaningfulValue(csvFacts.olympicsCity) ? `Olimpiada: ${csvFacts.olympicsCity}` : '',
+                isMeaningfulValue(csvFacts.worldCupWinner) ? `JCH: ${csvFacts.worldCupWinner}` : '',
+              ]
+                .filter(Boolean)
+                .join(' · ') || `Musiqa: ${csvFacts.famousMusic}`,
+              [
+                isMeaningfulValue(csvFacts.nobelLiterature) ? `Nobel: ${csvFacts.nobelLiterature}` : '',
+                isMeaningfulValue(csvFacts.oscarBestPicture) ? `Oskar: ${csvFacts.oscarBestPicture}` : '',
+                isMeaningfulValue(csvFacts.famousGame) ? `O‘yin: ${csvFacts.famousGame}` : '',
+              ]
+                .filter(Boolean)
+                .join(' · ') || `Muchal: ${csvFacts.muchal}`,
+            ].filter(Boolean),
+            theme: 'ink' as const,
+            footer: 'Yil pasporti · CSV bazasi',
+          },
+        ]
+      : []),
     {
       id: 'press',
       kicker: '02 · DAVR XABARLARI',
@@ -150,7 +182,7 @@ export function buildSlidesForChronicle(ctx: ExportContext): SlideDescriptor[] {
     bullets: [
       ctx.stats.isFuture
         ? 'Kelajakdagi bu yil yangi kashfiyotlar yili bo‘lsin.'
-        : `Siz dunyoda ${ctx.stats.totalDays.toLocaleString('uz-UZ')} kundan beri yashayapsiz.`,
+        : `Siz dunyoda ${formatUzNumber(ctx.stats.totalDays)} kundan beri yashayapsiz (${ctx.stats.ageYears} yosh, ${ctx.stats.ageMonths} oy, ${ctx.stats.ageDays} kun).`,
       'Barcha tarixiy ma’lumotlar bir sahifada saqlandi.',
     ],
     theme: 'lapis',
@@ -403,9 +435,23 @@ export async function downloadPosterPng(ctxData: ExportContext): Promise<void> {
     y += 22;
   };
 
+  const csvFacts = getSolnomaFacts(chronicle.year);
   drawBlock('SHAXSIY MA’LUMOT', [
-    `Hafta kuni: ${stats.weekday} · Muchal: ${stats.muchal} · Burj: ${stats.zodiac} · Yer aholisi: ${chronicle.population}`,
+    `Hafta kuni: ${stats.weekday} · Muchal: ${stats.muchal} · Burj: ${stats.zodiac} · Yer aholisi: ${csvFacts ? `${csvFacts.worldPopulationBln} mlrd` : chronicle.population}`,
   ]);
+
+  if (csvFacts) {
+    drawBlock('YIL PASPORTI', [
+      `Muhim voqea: ${csvFacts.keyEvent}`,
+      `AQSh prezidenti: ${csvFacts.usPresident}${isMeaningfulValue(csvFacts.bukharaEmir) ? ` · Buxoro amiri: ${csvFacts.bukharaEmir}` : ''}${isMeaningfulValue(csvFacts.chessChampion) ? ` · Shaxmat: ${csvFacts.chessChampion}` : ''}`,
+      [
+        isMeaningfulValue(csvFacts.famousMusic) ? `Musiqa: ${csvFacts.famousMusic}` : '',
+        isMeaningfulValue(csvFacts.famousGame) ? `O‘yin: ${csvFacts.famousGame}` : '',
+      ]
+        .filter(Boolean)
+        .join(' · ') || `Asr: ${csvFacts.century}-asr`,
+    ]);
+  }
 
   drawBlock('ASOSIY TARIXIY HODISA', [
     `${chronicle.leadEvent.date} — ${chronicle.leadEvent.title}`,
@@ -459,12 +505,151 @@ export async function downloadChroniclePdf(ctxData: ExportContext): Promise<void
     const slide = slides[i];
     const photo = slide.photoUrl ? await loadImageSafe(slide.photoUrl) : null;
     drawSlideToCanvas(c, slide, 1280, 720, 1, photo);
-    const imgData = canvas.toDataURL('image/jpeg', 0.92);
+    let imgData: string;
+    try {
+      imgData = canvas.toDataURL('image/jpeg', 0.92);
+    } catch {
+      // If external image tainted canvas on Vercel/CORS, redraw cleanly without photo
+      drawSlideToCanvas(c, slide, 1280, 720, 1, null);
+      imgData = canvas.toDataURL('image/jpeg', 0.92);
+    }
     if (i > 0) doc.addPage([1280, 720], 'landscape');
     doc.addImage(imgData, 'JPEG', 0, 0, 1280, 720);
   }
 
   doc.save(`vaqt-solnomasi-${ctxData.chronicle.year}-${ctxData.birthDate.month}-${ctxData.birthDate.day}.pdf`);
+}
+
+function escapeHtmlText(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+export async function downloadSlidePng(
+  slide: SlideDescriptor,
+  year: number,
+  slideIndex: number,
+  photoImg?: HTMLImageElement | null
+): Promise<void> {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1280;
+  canvas.height = 720;
+  const c = canvas.getContext('2d');
+  if (!c) throw new Error('Canvas qo‘llab-quvvatlanmadi.');
+
+  drawSlideToCanvas(c, slide, canvas.width, canvas.height, 1, photoImg ?? null);
+
+  const exportBlob = () =>
+    new Promise<Blob>((resolve, reject) => {
+      try {
+        canvas.toBlob((blob) => {
+          if (!blob) reject(new Error('Slayd rasmini yaratib bo‘lmadi.'));
+          else resolve(blob);
+        }, 'image/png');
+      } catch (err) {
+        reject(err);
+      }
+    });
+
+  let blob: Blob;
+  try {
+    blob = await exportBlob();
+  } catch {
+    drawSlideToCanvas(c, slide, canvas.width, canvas.height, 1, null);
+    blob = await exportBlob();
+  }
+  triggerBlobDownload(blob, `vaqt-solnomasi-${year}-slayd-${slideIndex + 1}.png`);
+}
+
+export function downloadSlidesHtml(ctxData: ExportContext): void {
+  const slides = buildSlidesForChronicle(ctxData);
+  const title = `Vaqt Solnomasi — ${ctxData.chronicle.year}-yil slaydlari`;
+  const slideSections = slides
+    .map((s, idx) => {
+      const themeClass = `theme-${s.theme}`;
+      const bulletsHtml = s.bullets
+        .map((b) => `<li>${escapeHtmlText(b)}</li>`)
+        .join('');
+      return `<section class="slide ${themeClass}" data-idx="${idx}">
+        <div class="frame">
+          <p class="kicker">${escapeHtmlText(s.kicker)}</p>
+          <h1>${escapeHtmlText(s.title)}</h1>
+          ${s.subtitle ? `<p class="subtitle">${escapeHtmlText(s.subtitle)}</p>` : ''}
+          <hr />
+          <ul>${bulletsHtml}</ul>
+          <footer><span>${escapeHtmlText(s.footer)}</span><span>${idx + 1} / ${slides.length}</span></footer>
+        </div>
+      </section>`;
+    })
+    .join('\n');
+
+  const html = `<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>${escapeHtmlText(title)}</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Georgia,"Times New Roman",serif;background:#0B101B;color:#F9F8F4;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+  .deck{width:min(1120px,100%);aspect-ratio:16/9;position:relative;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  .slide{position:absolute;inset:0;padding:5%;display:none}
+  .slide.active{display:flex}
+  .frame{width:100%;height:100%;border:2px solid currentColor;opacity:.96;padding:4% 5%;display:flex;flex-direction:column}
+  .theme-lapis{background:#1B3B6F;color:#F9F8F4}
+  .theme-sky{background:#0B101B;color:#F2EFE9}
+  .theme-ink{background:#1C1B19;color:#F9F8F4}
+  .theme-paper{background:#F9F8F4;color:#1A1918}
+  .kicker{font-family:ui-monospace,monospace;font-size:clamp(11px,1.2vw,16px);letter-spacing:.08em;color:#C9B282;margin-bottom:14px}
+  .theme-paper .kicker{color:#1B3B6F}
+  h1{font-size:clamp(24px,3.8vw,50px);line-height:1.12;margin-bottom:12px}
+  .subtitle{font-style:italic;font-size:clamp(14px,1.8vw,24px);color:#C9B282;margin-bottom:16px}
+  .theme-paper .subtitle{color:#1B3B6F}
+  hr{border:none;border-top:1px solid currentColor;opacity:.3;margin:10px 0 22px}
+  ul{list-style:none;font-family:system-ui,-apple-system,sans-serif;font-size:clamp(13px,1.65vw,21px);line-height:1.5;display:grid;gap:14px}
+  li{padding-left:20px;position:relative}
+  li::before{content:"—";position:absolute;left:0;color:#C9B282}
+  .theme-paper li::before{color:#1B3B6F}
+  footer{margin-top:auto;display:flex;justify-content:space-between;font-family:ui-monospace,monospace;font-size:12px;opacity:.72}
+  .controls{margin-top:18px;display:flex;gap:12px;align-items:center}
+  button{background:#C9B282;color:#0B101B;border:none;padding:10px 18px;font-family:ui-monospace,monospace;font-size:13px;font-weight:700;cursor:pointer}
+  button:hover{opacity:.9}
+  @media print{
+    body{background:#fff;padding:0;display:block}
+    .deck{width:100%;aspect-ratio:auto;box-shadow:none}
+    .slide{position:relative;display:flex!important;height:100vh;page-break-after:always}
+    .controls{display:none}
+  }
+</style>
+</head>
+<body>
+  <div class="deck">${slideSections}</div>
+  <div class="controls">
+    <button onclick="go(-1)">← Oldingi</button>
+    <span id="cnt" style="font-family:ui-monospace,monospace;font-size:13px">1 / ${slides.length}</span>
+    <button onclick="go(1)">Keyingi →</button>
+    <button onclick="window.print()">PDF / Chop etish</button>
+  </div>
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  let idx=0;
+  function show(i){
+    idx=(i+slides.length)%slides.length;
+    slides.forEach((s,k)=>s.classList.toggle('active',k===idx));
+    document.getElementById('cnt').textContent=(idx+1)+' / '+slides.length;
+  }
+  function go(d){show(idx+d);}
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);});
+  show(0);
+</script>
+</body>
+</html>`;
+
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  triggerBlobDownload(blob, `vaqt-solnomasi-${ctxData.chronicle.year}-slaydlar.html`);
 }
 
 function csvCell(val: unknown): string {
@@ -473,10 +658,35 @@ function csvCell(val: unknown): string {
 }
 
 export function downloadChronicleCsv(ctxData: ExportContext): void {
-  const { birthDate, chronicle, research } = ctxData;
+  const { birthDate, chronicle, research, stats } = ctxData;
+  const csvFacts = getSolnomaFacts(chronicle.year);
   const rows: Array<[string, string, string]> = [
     ['Bo‘lim', 'Sarlavha', 'Ma’lumot'],
     ['Sana', 'Tug‘ilgan kun', formatDateText(birthDate)],
+    ['Shaxsiy', 'Hafta kuni', stats.weekday],
+    ['Shaxsiy', 'Yoshingiz', stats.isFuture ? 'Kelgusi sana' : `${stats.ageYears} yosh, ${stats.ageMonths} oy, ${stats.ageDays} kun`],
+    ['Shaxsiy', 'Yashagan kunlar', stats.isFuture ? `Qoldi: ${stats.daysUntilBirth} kun` : `${stats.totalDays} kun (${stats.totalWeeks} hafta, ${stats.totalHours} soat)`],
+    ['Shaxsiy', 'Keyingi tug‘ilgan kun', stats.isBirthdayToday ? 'Bugun' : `${stats.nextBirthdayDays} kun (${stats.nextAge} yosh)`],
+    ['Shaxsiy', 'Muchal va burj', `${stats.muchal} · ${stats.zodiac}`],
+    ...(csvFacts
+      ? ([
+          ['Pasport', 'Asr', `${csvFacts.century}-asr`],
+          ['Pasport', 'Kabisa yili', csvFacts.isLeapYear],
+          ['Pasport', '1-yanvar hafta kuni', csvFacts.jan1Weekday],
+          ['Pasport', 'Muchal', csvFacts.muchal],
+          ['Pasport', 'Dunyo aholisi (mlrd)', csvFacts.worldPopulationBln],
+          ['Pasport', 'Muhim voqea', csvFacts.keyEvent],
+          ['Pasport', 'Buxoro amiri', csvFacts.bukharaEmir],
+          ['Pasport', 'AQSh prezidenti', csvFacts.usPresident],
+          ['Pasport', 'Shaxmat jahon chempioni', csvFacts.chessChampion],
+          ['Pasport', 'Olimpiada shahri', csvFacts.olympicsCity],
+          ['Pasport', 'Futbol JCH g‘olibi', csvFacts.worldCupWinner],
+          ['Pasport', 'Adabiyot bo‘yicha Nobel', csvFacts.nobelLiterature],
+          ['Pasport', 'Oskar eng yaxshi film', csvFacts.oscarBestPicture],
+          ['Pasport', 'Taniqli musiqa', csvFacts.famousMusic],
+          ['Pasport', 'Taniqli o‘yin', csvFacts.famousGame],
+        ] as Array<[string, string, string]>)
+      : []),
     ['Asosiy', 'Yer aholisi', chronicle.population],
     ['Hodisa', chronicle.leadEvent.title, `${chronicle.leadEvent.date} — ${chronicle.leadEvent.body}`],
     ...chronicle.events.map((e): [string, string, string] => ['Hodisa', e.title, `${e.date} — ${e.summary}`]),
@@ -515,6 +725,7 @@ export function downloadChronicleJson(ctxData: ExportContext): void {
     sana: formatDateText(ctxData.birthDate),
     yil: ctxData.chronicle.year,
     davr: ctxData.chronicle.eraTag,
+    pasport: getSolnomaFacts(ctxData.chronicle.year),
     shaxsiy: ctxData.stats,
     asosiyHodisa: ctxData.chronicle.leadEvent,
     hodisalar: ctxData.chronicle.events,
@@ -661,7 +872,13 @@ export async function exportSlideshowVideo(
           drawSlideToCanvas(c, slide, width, height, slideProgress, photos.get(slide.id));
 
           const timestampUs = Math.round((f * 1_000_000) / fps);
-          const frame = new VideoFrame(canvas, { timestamp: timestampUs, duration: Math.round(1_000_000 / fps) });
+          let frame: VideoFrame;
+          try {
+            frame = new VideoFrame(canvas, { timestamp: timestampUs, duration: Math.round(1_000_000 / fps) });
+          } catch {
+            drawSlideToCanvas(c, slide, width, height, slideProgress, null);
+            frame = new VideoFrame(canvas, { timestamp: timestampUs, duration: Math.round(1_000_000 / fps) });
+          }
           videoEncoder.encode(frame, { keyFrame: localFrame === 0 });
           frame.close();
 

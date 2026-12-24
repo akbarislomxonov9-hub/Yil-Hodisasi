@@ -112,7 +112,7 @@ const RAW: CompactYear[] = [
       ['Zaynab Sadriyeva', 'Aktrisa', "O'zbekiston", 'Oq ro‘mol, qat’iy va mehribon nigoh, milliy chopon.', '“Suyunchi”dagi Anzirat buvi roli bilan abadiy xotirada qoldi.'],
       ['Paolo Rossi', 'Futbolchi', 'Jahon', 'Moviy Italiya libosi va 6 golli tarixiy turnir.', 'Jahon chempionati va “Oltin to‘p” sohibi.'],
     ],
-    ec: ['177 rubl', '$1 100 / oy', '0,72 rubl', '16 tiyin', '30 tiyin / l', '2,00 rubl / kg', '25 tiyin', '3 tiyin', 1106, 590, 'O‘rtacha oylik maosh barqaror o‘sishda davom etdi.'],
+    ec: ['177 rubl', '$1 100 / oy', '0,72 rubl', '16 tiyin', '30 tiyin / l', '2,00 rubl / kg', '25 tiyin', '3 tiyin', 1106, 590, '1982-yilda o‘rtacha oylik 177 rubl atrofida bo‘ldi.'],
     lw: [
       ['BMT Dengiz huquqi konvensiyasi (UNCLOS)', 'Jahon', 'Jahon okeanlaridan tinch foydalanish qoidalarini belgiladi.'],
       ['Qishloq infratuzilmasini rivojlantirish qarori', "O'zbekiston", 'Qishloq joylarda yo‘llar va bog‘lar qurilishiga e’tibor kuchaytirildi.'],

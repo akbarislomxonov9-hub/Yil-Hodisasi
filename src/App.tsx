@@ -19,9 +19,11 @@ import {
   logoutUser,
   trackUserResearch,
 } from './utils/communityClient';
+import { getSolnomaFacts } from './data/solnomaFacts';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { ExportBar } from './components/ExportBar';
+import { YearPassportSection } from './components/YearPassportSection';
 import { EventsSection } from './components/EventsSection';
 import { NewspaperSection } from './components/NewspaperSection';
 import { CultureSection } from './components/CultureSection';
@@ -183,9 +185,9 @@ export function App() {
     try {
       let json: BirthdayResearchResponse | null = null;
 
-      // 1. Try server /api/research-birthday (works in AI Studio Express & Vercel Serverless, capped at 45s)
+      // 1. Try server /api/research-birthday (works in AI Studio Express & Vercel Serverless, capped at 13s)
       const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 45000);
+      const timeoutId = window.setTimeout(() => controller.abort(), 13000);
       try {
         const res = await fetch('/api/research-birthday', {
           method: 'POST',
@@ -206,7 +208,67 @@ export function App() {
 
       // 2. Fallback: fetch real Open-Meteo + Wikipedia EN/UZ directly from the browser (~2s)
       if (!json) {
-        json = await fetchBirthdayResearchClientSide(safe, targetChronicle);
+        try {
+          json = await fetchBirthdayResearchClientSide(safe, targetChronicle);
+        } catch {
+          json = null;
+        }
+      }
+
+      // 3. Guaranteed offline/CSV fallback so the user never hits a dead-end error screen on Vercel
+      if (!json) {
+        const csvFacts = getSolnomaFacts(safe.year);
+        json = {
+          cached: false,
+          data: {
+            overview: `${safe.year}-yil solnomasi va 1800–2026 pasport arxivi asosida tayyorlandi.${csvFacts ? ` Muhim voqea: ${csvFacts.keyEvent}.` : ''}`,
+            dateHighlights: targetChronicle.events.slice(0, 4).map((e) => ({
+              date: e.date,
+              title: e.title,
+              summary: e.summary,
+              region: 'Arxiv',
+            })),
+            birds: [
+              { name: 'Oq laylak', scientificName: 'Ciconia ciconia', region: 'O‘zbekiston', note: 'Tinchlik va bahor ramzi sifatida e’zozlanadigan qush.' },
+              { name: 'Qirg‘ovul', scientificName: 'Phasianus colchicus', region: 'Zarafshon va Amudaryo', note: 'O‘zbekiston tabiatining noyob qushlaridan biri.' },
+              { name: 'Burgut', scientificName: 'Aquila chrysaetos', region: 'Tog‘li hududlar', note: 'Baland tog‘larda yashovchi yirik yirtqich qush.' },
+            ],
+            foods: [
+              { name: 'Palov (Osh)', origin: 'O‘zbekiston', note: `${safe.year}-yilda ham bayram va kundalik dasturxonning bosh taomi.` },
+              { name: 'Somsa', origin: 'O‘zbekiston', note: 'Tandir va pechda pishirilgan an’anaviy taom.' },
+              { name: 'Manti va lag‘mon', origin: 'O‘zbekiston', note: 'Oilaviy yig‘inlarda eng mashhur milliy taomlar.' },
+            ],
+            winterSnow: {
+              summary: `${safe.year}-yil ob-havo arxivi va tarixiy ma’lumotlar bilan tanishing.`,
+              uzbekistanSnow: 'Tashqi ob-havo serveri vaqtincha band bo‘ldi — mahalliy arxiv ko‘rsatilmoqda.',
+              worldRecord: `${safe.year}-yilgi asosiy voqea: ${csvFacts?.keyEvent || targetChronicle.leadEvent.title}`,
+              avgTemp: '—',
+            },
+            fruits: [
+              { name: 'Anor', region: 'Quva / Surxondaryo', variety: 'Qora anor', seasonNote: 'O‘zbekiston bog‘larining mashhur mevasi.', color: '#9E2A2B' },
+              { name: 'Uzum', region: 'Farg‘ona / Parkent', variety: 'Kishmish', seasonNote: 'Mashhur mahalliy uzum navi.', color: '#5A3E6B' },
+              { name: 'Olma', region: 'Namangan / Toshkent', variety: 'Qizil olma', seasonNote: 'Yil davomida sevimli meva.', color: '#B5382A' },
+            ],
+            worldPins: [
+              {
+                country: 'O‘zbekiston',
+                isoNumeric: '860',
+                lat: 41.3,
+                lon: 64.5,
+                title: `${safe.year}-yil O‘zbekistonda`,
+                summary: targetChronicle.leadEvent.title,
+                fruit: 'Anor va uzum',
+                fruitNote: 'Mahalliy bog‘ hosili.',
+              },
+            ],
+            verifiedFacts: [
+              csvFacts ? `Pasport: ${csvFacts.keyEvent}` : targetChronicle.leadEvent.title,
+              csvFacts ? `AQSh prezidenti: ${csvFacts.usPresident}` : targetChronicle.headline,
+            ],
+          },
+          sources: [{ title: `Wikipedia — ${safe.year}-yil`, url: `https://en.wikipedia.org/wiki/${safe.year}` }],
+          fetchedAt: new Date().toISOString(),
+        };
       }
 
       const key = `${safe.year}-${safe.month}-${safe.day}`;
@@ -314,6 +376,8 @@ export function App() {
           isExportingMp4={isExportingMp4}
           mp4ProgressText={mp4ProgressText}
         />
+
+        <YearPassportSection year={birthDate.year} />
 
         <EventsSection chronicle={chronicle} />
 

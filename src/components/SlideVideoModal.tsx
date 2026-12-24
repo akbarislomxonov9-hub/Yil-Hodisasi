@@ -9,10 +9,14 @@ import {
   VolumeX,
   Download,
   Loader2,
+  Image as ImageIcon,
+  Presentation,
 } from 'lucide-react';
 import { eraAudio } from '../utils/eraAudio';
 import {
   buildSlidesForChronicle,
+  downloadSlidePng,
+  downloadSlidesHtml,
   drawSlideToCanvas,
   loadImageSafe,
   type ExportContext,
@@ -44,6 +48,7 @@ export function SlideVideoModal({
   const [playing, setPlaying] = useState(true);
   const [muted, setMuted] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [savingSlide, setSavingSlide] = useState(false);
   const photosRef = useRef<Record<string, HTMLImageElement | null>>({});
 
   const slides = useMemo(() => buildSlidesForChronicle(context), [context]);
@@ -157,7 +162,34 @@ export function SlideVideoModal({
             </h2>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setSavingSlide(true);
+                void downloadSlidePng(
+                  currentSlide,
+                  context.chronicle.year,
+                  safeIdx,
+                  photosRef.current[currentSlide.id]
+                ).finally(() => setSavingSlide(false));
+              }}
+              disabled={savingSlide}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-sky-ink/30 text-sky-ink hover:bg-sky-surface disabled:opacity-60 cursor-pointer"
+              title="Hozirgi slaydni PNG rasm sifatida yuklab olish"
+            >
+              <ImageIcon className="w-3.5 h-3.5" />
+              <span>{savingSlide ? 'Saqlanmoqda...' : 'Slayd PNG'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => downloadSlidesHtml(context)}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-sky-ink/30 text-sky-ink hover:bg-sky-surface cursor-pointer"
+              title="Barcha slaydlarni oflayn HTML fayl qilib yuklab olish"
+            >
+              <Presentation className="w-3.5 h-3.5" />
+              <span>Barcha slaydlar</span>
+            </button>
             <button
               type="button"
               onClick={onExportMp4}

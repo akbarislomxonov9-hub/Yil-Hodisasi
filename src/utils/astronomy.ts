@@ -1,5 +1,5 @@
 import type { BirthDate } from '../data/types';
-import { UZBEK_WEEKDAYS } from '../data';
+import { UZBEK_MONTHS_GENITIVE, UZBEK_WEEKDAYS } from '../data';
 
 export interface CityCoords {
   id: string;
@@ -26,13 +26,57 @@ export interface MoonInfo {
 export interface PersonalStats {
   weekday: string;
   ageYears: number;
+  ageMonths: number;
+  ageDays: number;
   totalDays: number;
+  totalWeeks: number;
   totalHours: number;
+  totalMinutes: number;
   heartbeatsMillions: number;
   zodiac: string;
   muchal: string;
   nextBirthdayDays: number;
+  nextAge: number;
+  isBirthdayToday: boolean;
   isFuture: boolean;
+  daysUntilBirth: number;
+  referenceDateLabel: string;
+}
+
+const MS_PER_DAY = 86_400_000;
+
+function getUtcDaysInMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+function getBirthdayDayForYear(year: number, month: number, day: number): number {
+  return Math.min(day, getUtcDaysInMonth(year, month));
+}
+
+export function getTashkentToday(): BirthDate {
+  const now = new Date();
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Tashkent',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(now);
+    const year = Number(parts.find((p) => p.type === 'year')?.value);
+    const month = Number(parts.find((p) => p.type === 'month')?.value);
+    const day = Number(parts.find((p) => p.type === 'day')?.value);
+    if (Number.isFinite(year) && Number.isFinite(month) && Number.isFinite(day) && year > 1800) {
+      return { year, month, day };
+    }
+  } catch {
+    // Fallback to fixed UTC+5 offset (Uzbekistan has no DST)
+  }
+  const uzt = new Date(now.getTime() + 5 * 3_600_000);
+  return {
+    year: uzt.getUTCFullYear(),
+    month: uzt.getUTCMonth() + 1,
+    day: uzt.getUTCDate(),
+  };
 }
 
 export function toJulianDate(year: number, month: number, day: number, hourUtc = 17): number {
@@ -118,41 +162,100 @@ export function getMuchal(year: number): string {
   return `${MUCHAL_ANIMALS[index]} yili`;
 }
 
-export function getPersonalStats(date: BirthDate): PersonalStats {
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const birth = new Date(date.year, date.month - 1, date.day);
-  const weekday = UZBEK_WEEKDAYS[birth.getDay()];
+export function getPersonalStats(date: BirthDate, referenceDate?: BirthDate): PersonalStats {
+  const today = referenceDate ?? getTashkentToday();
+  const safeBirthDay = getBirthdayDayForYear(date.year, date.month, date.day);
 
-  const diffMs = today.getTime() - birth.getTime();
-  const isFuture = diffMs < 0;
-  const totalDays = Math.max(0, Math.floor(diffMs / 86_400_000));
+  // Use pure UTC midnight epoch integers so DST transitions never shift days by ±1
+  const todayUtcMs = Date.UTC(today.year, today.month - 1, today.day);
+  const birthUtcMs = Date.UTC(date.year, date.month - 1, safeBirthDay);
+  const weekday = UZBEK_WEEKDAYS[new Date(birthUtcMs).getUTCDay()];
+
+  const diffDays = Math.round((todayUtcMs - birthUtcMs) / MS_PER_DAY);
+  const isFuture = diffDays < 0;
+  const daysUntilBirth = isFuture ? Math.abs(diffDays) : 0;
+  const totalDays = Math.max(0, diffDays);
+  const totalWeeks = Math.floor(totalDays / 7);
   const totalHours = totalDays * 24;
+  const totalMinutes = totalHours * 60;
   const heartbeatsMillions = Math.round((totalDays * 100_800) / 1_000_000);
 
-  let ageYears = today.getFullYear() - birth.getFullYear();
-  const hadBirthdayThisYear =
-    today.getMonth() > birth.getMonth() ||
-    (today.getMonth() === birth.getMonth() && today.getDate() >= birth.getDate());
-  if (!hadBirthdayThisYear) ageYears -= 1;
-  ageYears = Math.max(0, ageYears);
+  let ageYears = 0;
+  let ageMonths = 0;
+  let ageDays = 0;
 
-  let nextBday = new Date(today.getFullYear(), birth.getMonth(), birth.getDate());
-  if (nextBday.getTime() <= today.getTime()) {
-    nextBday = new Date(today.getFullYear() + 1, birth.getMonth(), birth.getDate());
+  if (!isFuture) {
+    ageYears = today.year - date.year;
+    ageMonths = today.month - date.month;
+    ageDays = today.day - safeBirthDay;
+
+    if (ageDays < 0) {
+      ageMonths -= 1;
+      const prevMonth = today.month === 1 ? 12 : today.month - 1;
+      const prevYear = today.month === 1 ? today.year - 1 : today.year;
+      const prevMonthLen = getUtcDaysInMonth(prevYear, prevMonth);
+      const clampedPrevBirthDay = Math.min(date.day, prevMonthLen);
+      ageDays = prevMonthLen - clampedPrevBirthDay + today.day;
+    }
+
+    if (ageMonths < 0) {
+      ageYears -= 1;
+      ageMonths += 12;
+    }
+
+    ageYears = Math.max(0, ageYears);
+    ageMonths = Math.max(0, ageMonths);
+    ageDays = Math.max(0, ageDays);
   }
-  const nextBirthdayDays = Math.ceil((nextBday.getTime() - today.getTime()) / 86_400_000);
+
+  let nextBirthdayDays = 0;
+  let isBirthdayToday = false;
+  let nextAge = 0;
+
+  if (isFuture) {
+    nextBirthdayDays = daysUntilBirth;
+    isBirthdayToday = false;
+    nextAge = 0;
+  } else {
+    const thisYearBdayDay = getBirthdayDayForYear(today.year, date.month, date.day);
+    const thisYearBdayUtc = Date.UTC(today.year, date.month - 1, thisYearBdayDay);
+
+    if (thisYearBdayUtc === todayUtcMs) {
+      nextBirthdayDays = 0;
+      isBirthdayToday = true;
+      nextAge = today.year - date.year;
+    } else if (thisYearBdayUtc > todayUtcMs) {
+      nextBirthdayDays = Math.round((thisYearBdayUtc - todayUtcMs) / MS_PER_DAY);
+      nextAge = today.year - date.year;
+    } else {
+      const nextYear = today.year + 1;
+      const nextYearBdayDay = getBirthdayDayForYear(nextYear, date.month, date.day);
+      const nextYearBdayUtc = Date.UTC(nextYear, date.month - 1, nextYearBdayDay);
+      nextBirthdayDays = Math.round((nextYearBdayUtc - todayUtcMs) / MS_PER_DAY);
+      nextAge = nextYear - date.year;
+    }
+  }
+
+  const referenceDateLabel = `${today.year}-yil, ${today.day}-${UZBEK_MONTHS_GENITIVE[today.month - 1]}`;
 
   return {
     weekday,
     ageYears,
+    ageMonths,
+    ageDays,
     totalDays,
+    totalWeeks,
     totalHours,
+    totalMinutes,
     heartbeatsMillions,
-    zodiac: getZodiacSign(date.month, date.day),
+    zodiac: getZodiacSign(date.month, safeBirthDay),
     muchal: getMuchal(date.year),
     nextBirthdayDays,
+    nextAge,
+    isBirthdayToday,
     isFuture,
+    daysUntilBirth,
+    referenceDateLabel,
   };
 }
 

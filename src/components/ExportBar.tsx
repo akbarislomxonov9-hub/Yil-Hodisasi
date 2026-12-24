@@ -8,6 +8,7 @@ import {
   Music,
   Film,
   Loader2,
+  Presentation,
 } from 'lucide-react';
 import {
   downloadChronicleCsv,
@@ -15,6 +16,7 @@ import {
   downloadChroniclePdf,
   downloadEraMusicWav,
   downloadPosterPng,
+  downloadSlidesHtml,
   type ExportContext,
 } from '../utils/exportBundle';
 
@@ -86,6 +88,18 @@ export function ExportBar({
                 <Download className="w-3.5 h-3.5" />
               )}
               <span>{isExportingMp4 ? mp4ProgressText || 'Tayyorlanmoqda...' : 'MP4 yuklab olish'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                runAction('slides', () => downloadSlidesHtml(context), 'Slayd to‘plami (HTML) yuklab olindi.')
+              }
+              disabled={busyKey !== null}
+              className="inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-medium border border-lapis/40 bg-paper-pure text-lapis hover:bg-paper transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+            >
+              <Presentation className="w-3.5 h-3.5" />
+              <span>Slayd yuklash</span>
             </button>
 
             <button

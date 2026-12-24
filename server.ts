@@ -628,8 +628,8 @@ async function fetchRealWeather(year: number, month: number, day: number): Promi
   const bdayUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=41.31&longitude=69.28&start_date=${bdayIso}&end_date=${bdayIso}&daily=temperature_2m_mean,temperature_2m_min,temperature_2m_max,snowfall_sum,precipitation_sum&timezone=Asia%2FTashkent`;
 
   const [winterRaw, bdayRaw] = await Promise.all([
-    fetchJsonWithTimeout(winterUrl, 7000),
-    isFutureBday ? Promise.resolve(null) : fetchJsonWithTimeout(bdayUrl, 6000),
+    fetchJsonWithTimeout(winterUrl, 4500),
+    isFutureBday ? Promise.resolve(null) : fetchJsonWithTimeout(bdayUrl, 4000),
   ]);
 
   const wDaily = (winterRaw as { daily?: Record<string, Array<number | null>> } | null)?.daily;
@@ -690,7 +690,7 @@ async function fetchRealWeather(year: number, month: number, day: number): Promi
 
 async function fetchWikiOnThisDay(month: number, day: number, targetYear: number): Promise<WikiEventItem[]> {
   const url = `https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/${month}/${day}`;
-  const raw = (await fetchJsonWithTimeout(url, 6500)) as {
+  const raw = (await fetchJsonWithTimeout(url, 4000)) as {
     events?: Array<{
       year?: number;
       text?: string;
@@ -731,7 +731,7 @@ async function fetchWikiSearchSnippets(lang: 'en' | 'uz', query: string, limit =
   const url = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
     query
   )}&srlimit=${limit}&format=json`;
-  const raw = (await fetchJsonWithTimeout(url, 6000)) as {
+  const raw = (await fetchJsonWithTimeout(url, 4000)) as {
     query?: { search?: Array<{ title?: string; snippet?: string }> };
   } | null;
   const list = raw?.query?.search ?? [];
@@ -910,7 +910,7 @@ app.post('/api/research-birthday', async (req: Request, res: Response) => {
     fetchWikiSearchSnippets('uz', `${year}`, 2),
     fetchWikiSearchSnippets('en', `${year} winter blizzard snowstorm`, 3),
     fetchWikiSearchSnippets('en', `Bird of the Year ${year}`, 3),
-    fetchJsonWithTimeout(`https://en.wikipedia.org/api/rest_v1/page/summary/${year}`, 5000),
+    fetchJsonWithTimeout(`https://en.wikipedia.org/api/rest_v1/page/summary/${year}`, 3500),
   ]);
 
   const yearSummary = sanitizeText(
@@ -1040,15 +1040,17 @@ Qat'iy talablar:
 - fruits: 4 ta aynan ${monthName} oyida pishadigan / mavjud mevalar (to'g'ri hex color bilan).
 - worldPins: 6 ta haqiqiy mamlakat ("860" O'zbekiston majburiy, qolganlari ${year}-yilgi haqiqiy hodisalar ro'y bergan mamlakatlar — to'g'ri lat/lon va 3 xonali ISO numeric kodi bilan: AQSh "840", Rossiya "643", Yaponiya "392", Buyuk Britaniya "826", Fransiya "250", Germaniya "276", Xitoy "156", Braziliya "076", Misr "818", Hindiston "356", Turkiya "792", Italiya "380", Qozog'iston "398", Liviya "434", Ispaniya "724").`;
 
+    let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
     try {
       const geminiPromise = ai.interactions.create({
-        model: 'gemini-helium',
+        model: 'gemini-3.5-flash-lite',
         input: prompt,
         store: false,
-        generation_config: { thinking_level: 'low' },
+        generation_config: { thinking_level: 'minimal' },
+        response_format: { type: 'text', mime_type: 'application/json' },
       });
       const timeoutPromise = new Promise<never>((_, reject) => {
-        setTimeout(() => reject(new Error('Gemini timeout (25s)')), 25000);
+        timeoutHandle = setTimeout(() => reject(new Error('Gemini timeout (6s)')), 6000);
       });
       const interaction = await Promise.race([geminiPromise, timeoutPromise]);
       const parsed = extractJsonObject(interaction.output_text || '');
@@ -1065,7 +1067,9 @@ Qat'iy talablar:
         }
       }
     } catch (err) {
-      console.error('Gemini synthesis warning (using real Wikipedia/Open-Meteo fallback):', err);
+      console.warn('Gemini synthesis fallback:', err instanceof Error ? err.message : String(err));
+    } finally {
+      if (timeoutHandle) clearTimeout(timeoutHandle);
     }
   }
 

@@ -444,7 +444,7 @@ const RAW_1950_1979: CompactYear[] = [
     fi: ['Tor klassik shimlar', 'Qisqa tvid jaketlar', 'Aviator va qora ko‘zoynaklar', 'Ixcham qo‘l sumkalari'],
   },
   {
-    y: 1960, tag: 'Yangi o‘n yillik', hl: 'Rim Olimpiadasi va Afrika mustaqilligi yili', pop: '3,03 mlrd',
+    y: 1960, tag: 'Afrika va Rim', hl: 'Rim Olimpiadasi va Afrika mustaqilligi yili', pop: '3,03 mlrd',
     ld: ['25-avgust', 'sport', 'Rim Yozgi Olimpiadasi: ilk global teleefir', 'Italiya poytaxtida o‘tgan o‘yinlar birinchi marta Yevropa bo‘ylab jonli televideniyeda namoyish etildi. Efiopiyalik Abebe Bikila marafonda yalangoyoq yugurib oltin medal olib, butun dunyoni lol qoldirdi.'],
     ev: [
       ['Yil davomida', 'jahon', '“Afrika yili” — 17 davlat mustaqil bo‘ldi', 'Afrikada mustamlakachilikka barham berishning eng yirik to‘lqini yuz berdi.'],
@@ -834,7 +834,7 @@ const RAW_1950_1979: CompactYear[] = [
     fi: ['Milliy atlas va adras', 'Kashtali jinsi kurtkalar', 'Baland platformali etiklar', 'Tasmali zamsh sumkalar'],
   },
   {
-    y: 1970, tag: 'Yangi o‘n yillik', hl: '“Yalla” ansambli va ilk Yer kuni', pop: '3,69 mlrd',
+    y: 1970, tag: '“Yalla” va Yer kuni', hl: '“Yalla” ansambli va ilk Yer kuni', pop: '3,69 mlrd',
     ld: ['22-aprel', 'jahon', 'Dunyoda ilk bor “Yer kuni” nishonlandi', '20 milliondan ortiq inson toza havo, toza suv va tabiatni asrash talabi bilan ko‘chalarga chiqdi. Bu kun zamonaviy atrof-muhitni muhofaza qilish harakatining rasmiy boshlanishiga aylandi.'],
     ev: [
       ['21-iyun', 'sport', 'Braziliya uchinchi bor Jahon chempioni', 'Mexikoda Pele boshchiligidagi jamoa Italiyani 4:1 hisobida yengib, oltin kubokni abadiy qo‘lga kiritdi.'],
@@ -902,7 +902,7 @@ const RAW_1950_1979: CompactYear[] = [
       ['Marvin Gaye', 'Xonanda', 'Jahon', 'Tartibli soqol, charmli palto va o‘ychan qarash.', '“What’s Going On” albomi bilan soul musiqasini yangi bosqichga olib chiqdi.'],
       ['Murod Rajabov', 'Yosh aktyor', "O'zbekiston", 'Quvnoq, jo‘shqin yosh yigit qiyofasi va klassik soch turmagi.', 'O‘zbek teatr va kinosida o‘zining ilk yorqin qadamlarini tashladi.'],
     ],
-    ec: ['126 rubl', '$560 / oy', '0,90 rubl', '16 tiyin', '7 tiyin / l', '2,00 rubl / kg', '25 tiyin', '3 tiyin', 787, 540, 'O‘rtacha oylik maosh barqaror o‘sishda davom etdi.'],
+    ec: ['126 rubl', '$560 / oy', '0,90 rubl', '16 tiyin', '7 tiyin / l', '2,00 rubl / kg', '25 tiyin', '3 tiyin', 787, 540, '1971-yilda elektr energiya va sanoat mahsulotlari hajmi oshdi.'],
     lw: [
       ['Suv-botqoq hududlarini asrash (Ramsar) konvensiyasi', 'Jahon', 'Dunyodagi noyob ko‘llar va qushlar yashash joylarini himoya qilish hujjati.'],
       ['O‘zbekiston SSR Mehnat kodeksi', "O'zbekiston", '20 yildan ortiq vaqt davomida mehnat munosabatlarini tartibga solgan asosiy qonun.'],

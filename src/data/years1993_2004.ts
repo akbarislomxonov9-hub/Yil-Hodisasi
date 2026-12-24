@@ -321,7 +321,7 @@ const RAW: CompactYear[] = [
     ld: ['15-yanvar', 'fan', 'Vikipediya — erkin onlayn ensiklopediya ishga tushdi', 'Har bir inson bilim ulashishi mumkin bo‘lgan bepul loyiha bugun yuzlab tillarda, jumladan o‘zbek tilida ham millionlab maqolalarni jamlagan.'],
     ev: [
       ['23-oktabr', 'fan', 'Apple iPod — “cho‘ntakda 1000 ta qo‘shiq”', 'Musiqa tinglash usulini butunlay o‘zgartirgan MP3 pleyer.'],
-      ['26-oktabr', 'ozbekiston', 'Yunusobod metro yo‘li ochildi', 'Toshkentda 6 ta yangi zamonaviy bekat ishga tushdi.'],
+      ['1-sentabr', 'ozbekiston', 'Yunusobod metro yo‘li ochildi', 'Toshkentda 6 ta yangi zamonaviy bekat (Ming o‘rik – Shahriston) ishga tushdi.'],
       ['25-oktabr', 'fan', 'Windows XP chiqdi', 'Yashil tepalik fon rasmi bilan eng sevimli tizimga aylandi.'],
       ['15-iyun', 'jahon', 'ShHT tuzildi', 'O‘zbekiston tashkilotning ta’sischi davlatlaridan biri bo‘ldi.'],
     ],
