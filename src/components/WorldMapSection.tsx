@@ -496,7 +496,7 @@ export function WorldMapSection({
                 Qushlar, eng ko‘p yeyilgan taomlar va qishki qor ma’lumotlari
               </p>
               <p className="text-sm text-ink-muted mt-1">
-                Ushbu bo‘limni haqiqiy manbalardan to‘ldirish uchun yuqoridagi tugmani bosing (1–2 daqiqa, ungacha kofe va o‘yincha tayyor).
+                Ushbu bo‘limni haqiqiy manbalardan to‘ldirish uchun yuqoridagi tugmani bosing (~1 daqiqa ichida to‘liq yig‘iladi, ungacha rasm chizish, kofe va o‘yincha tayyor).
               </p>
             </div>
             <button
@@ -505,7 +505,7 @@ export function WorldMapSection({
               disabled={isResearching}
               className="px-5 py-2.5 text-xs font-medium text-paper-pure bg-lapis hover:bg-lapis-hover whitespace-nowrap shrink-0 cursor-pointer no-print"
             >
-              Boshlash (1–2 daqiqa)
+              Boshlash (~1 daqiqa)
             </button>
           </div>
         )}

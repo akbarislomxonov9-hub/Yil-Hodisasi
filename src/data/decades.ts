@@ -8,7 +8,251 @@ const IMG_70_80 = '/src/assets/images/era_classic_1970s_1980s_1797927198629.jpg'
 const IMG_90_00 = '/src/assets/images/era_nostalgia_1990s_2000s_1797927200483.jpg';
 const IMG_10_20 = '/src/assets/images/era_modern_2010s_2020s_1797927201978.jpg';
 
+function buildClassicDecade(
+  decade: number,
+  label: string,
+  moodName: string,
+  chords: number[][],
+  hairstyle: string,
+  accessories: string,
+  topJobs: DecadeProfile['topJobs'],
+  extraGoodDeed: DecadeProfile['extraGoodDeed'],
+  extraPressBriefs: string[],
+  imageCaption: string
+): DecadeProfile {
+  return {
+    decade,
+    label,
+    image: decade < 1920 ? HERO_IMAGE : IMG_50_60,
+    imageCaption,
+    moodName,
+    chords,
+    tempoMs: 2650,
+    hairstyle,
+    accessories,
+    palette: [
+      { name: 'Siyoh qora', hex: '#23201C' },
+      { name: 'Pergament', hex: '#E6DBC7' },
+      { name: 'Chuqur ko‘k', hex: '#1F3A5F' },
+      { name: 'Qizil moxir', hex: '#7A2D28' },
+    ],
+    topJobs,
+    extraGoodDeed,
+    extraPressBriefs,
+  };
+}
+
 export const DECADES: Record<number, DecadeProfile> = {
+  1800: buildClassicDecade(
+    1800, '1800-yillar', 'XIX asr boshi klassik kamera ohangi',
+    [[220, 261.63, 329.63], [196, 246.94, 293.66], [174.61, 220, 261.63], [164.81, 196, 246.94]],
+    'Ayollarda baland yig‘ilgan jingalak soch; erkaklarda klassik qisqa yon soch va bakenbard.',
+    'Silindr shlyapalar, qo‘l soatlari o‘rniga cho‘ntak zanjirli soatlar, ipak ro‘mollar.',
+    [
+      { title: 'Hunarmand va to‘quvchi', description: 'Matolar, gilamlar va metall buyumlar tayyorlash shahar iqtisodiyotining asosi edi.' },
+      { title: 'Savdogar va karvonboshi', description: 'Buxoro, Xiva va Qo‘qon bozorlari orqali Ipak yo‘li savdosi davom etardi.' },
+      { title: 'Mudarris va tabib', description: 'Madrasalar va an’anaviy tabobat jamiyatning ilm-ma’rifat tayanchi bo‘lgan.' },
+    ],
+    { title: 'Ilk elektr batareyasi va emlash', description: 'Alessandro Volta birinchi elektr batareyasini yaratdi, chechakka qarshi emlash tarqala boshladi.' },
+    ['Bosma kitoblar va ilk gazetalar Yevropada ilm tarqalishini tezlashtirdi.', 'Bug‘ mashinalari transport va sanoatda yangi davrni boshlab berdi.'],
+    'XIX asr boshlari tarixiy qo‘lyozmalar va klassik arxiv nashri.'
+  ),
+  1810: buildClassicDecade(
+    1810, '1810-yillar', 'Romantik fortepiano va simfonik ohang',
+    [[196, 246.94, 293.66], [146.83, 196, 246.94], [164.81, 196, 261.63], [174.61, 220, 293.66]],
+    '“Ampir” uslubidagi yig‘ilgan sochlar; erkaklarda to‘lqinli klassik tarash.',
+    'Keng shollar, zardo‘zi doppilar, charmli botinkalar va mis chiroqlar.',
+    [
+      { title: 'Dehqon va bog‘bon', description: 'Sug‘orma dehqonchilik, paxta, bug‘doy va bog‘dorchilik asosiy tirikchilik manbai edi.' },
+      { title: 'Xattot va shoir', description: 'Qo‘lyozma asarlar ko‘chirish va she’riyat Markaziy Osiyoda yuksak qadrlangan.' },
+      { title: 'Muhandis va kema ustasi', description: 'Bug‘ kemalari va dastlabki mexanik stanoklar rivojlandi.' },
+    ],
+    { title: 'Parovoz va ilk fotografiya tajribalari', description: 'Dastlabki bug‘ lokomotivlari va yorug‘lik bilan tasvir olish izlanishlari boshlandi.' },
+    ['Markaziy Osiyo xonliklarida yangi madrasa va saroylar barpo etildi.', 'Romantik adabiyot va simfonik musiqa butun dunyoda gullab-yashnadi.'],
+    '1810-yillar klassik adabiyot va qo‘lyozma merosi.'
+  ),
+  1820: buildClassicDecade(
+    1820, '1820-yillar', 'Klassik skripka va fortepiano sadosi',
+    [[261.63, 329.63, 392], [220, 261.63, 329.63], [174.61, 220, 261.63], [196, 246.94, 293.66]],
+    'Yon tomonida jingalak halqalar bo‘lgan soch turmagi; erkaklarda klassik uzun yoqali kamzul.',
+    'Cho‘ntak soatlari, ipak belbog‘lar, soyabonlar va charmli portfellar.',
+    [
+      { title: 'Temiryo‘l quruvchisi', description: 'Ilk temiryo‘llar ochilishi bilan yangi muhandislik kasblari paydo bo‘ldi.' },
+      { title: 'Kulol va naqqosh', description: 'Rishton va G‘ijduvon kulolchiligi hamda yog‘och o‘ymakorligi rivoj topdi.' },
+      { title: 'Olim va fizik', description: 'Elektromagnetizm kashfiyotlari zamonaviy elektr asriga zamin yaratdi.' },
+    ],
+    { title: 'Birinchi temiryo‘l va Brayl yozuvi', description: 'Ko‘zi ojizlar uchun Brayl alifbosi yaratildi va ilk jamoat temiryo‘li ishga tushdi.' },
+    ['Ilk doimiy fotosurat (1826) tarixda birinchi marta yorug‘lik yordamida muhrlandi.', 'Dunyoda xalqaro pochta va transport aloqalari tezlashdi.'],
+    '1820-yillar sanoat va fan burilish davri.'
+  ),
+  1830: buildClassicDecade(
+    1830, '1830-yillar', 'Erta romantik vals akkordlari',
+    [[174.61, 220, 261.63], [130.81, 164.81, 196], [196, 246.94, 293.66], [146.83, 174.61, 220]],
+    'O‘rtadan farq ochilgan va orqaga tugun qilingan soch; erkaklarda chiroyli redingot.',
+    'Keng bonet shlyapalar, to‘qilgan sharflar, zardo‘zi choponlar.',
+    [
+      { title: 'Telegraf operatorlari', description: 'Morze alifbosi orqali tezkor xabar yuborish yangi davrni boshladi.' },
+      { title: 'Shifokor va jarroh', description: 'Anatomiya va zamonaviy tibbiyot maktablari kengaya boshladi.' },
+      { title: 'Matbaachi va muharrir', description: 'Kundalik gazetalar soni tez sur’atda ko‘paydi.' },
+    ],
+    { title: 'Telegraf va fotografiya tug‘ilishi', description: 'Uzoq masofaga soniyalarda xabar yuborish va dagerotipiya kashf etildi.' },
+    ['Ilk pochta markalari va muntazam poyezd qatnovlari tayyorlandi.', 'Qo‘qon, Xiva va Buxoro madaniy hayotida yangi tarixiy asarlar yozildi.'],
+    '1830-yillar matbuot va kashfiyotlar muhiti.'
+  ),
+  1840: buildClassicDecade(
+    1840, '1840-yillar', 'Viktoriya davri sokin vals ohangi',
+    [[220, 261.63, 329.63], [174.61, 220, 261.63], [196, 246.94, 293.66], [164.81, 196, 246.94]],
+    'Silliq taralgan klassik sochlar va yopiq yenglari keng ko‘ylaklar.',
+    'Kumush taqinchoqlar, oq qo‘lqoplar, milliy belbog‘ va pichoqsozlik buyumlari.',
+    [
+      { title: 'Anesteziologiya shifokori', description: 'Ilk bor og‘riqsiz jarrohlik amaliyotlari muvaffaqiyatli o‘tkazildi.' },
+      { title: 'Gazeta muxbiri', description: 'Telegraf yordamida yangiliklarni butun dunyoga tez yetkazish boshlandi.' },
+      { title: 'Me’mor va bog‘bon', description: 'Shahar maydonlari, saroylar va bog‘lar rejalashtirildi.' },
+    ],
+    { title: 'Og‘riqsiz jarrohlik va pochta markasi', description: 'Efir anesteziyasi millionlab bemorlarga og‘riqsiz davolanish imkonini berdi.' },
+    ['Neptun sayyorasi matematik hisob-kitoblar orqali kashf etildi.', 'Dunyoda ilk xalqaro pochta markalari muomalaga kiritildi.'],
+    '1840-yillar tibbiyot va astronomiya yuksalishi.'
+  ),
+  1850: buildClassicDecade(
+    1850, '1850-yillar', 'Klassik salon musiqasi',
+    [[261.63, 329.63, 392], [174.61, 220, 261.63], [220, 261.63, 329.63], [196, 246.94, 293.66]],
+    'Keng yubkali ko‘ylaklar va o‘rtadan taralgan soch; erkaklarda klassik kostyum va galstuk.',
+    'Toshli broshlar, ipak dastro‘mollar va charm chamadonlar.',
+    [
+      { title: 'Temirchi va metallurg', description: 'Bessemer usuli po‘lat ishlab chiqarishni arzon va ommaviy qildi.' },
+      { title: 'Biolog va tabiatshunos', description: 'Tirik tabiat va evolyutsiya haqidagi ilmiy ishlar keng muhokama qilindi.' },
+      { title: 'Hamshira va shifokor', description: 'Zamonaviy kasalxona gigiyenasi va hamshiralik ishi shakllandi.' },
+    ],
+    { title: 'Zamonaviy hamshiralik va suvosti kabeli', description: 'Atlantika okeani tubidan ilk telegraf kabeli tortildi va tibbiy parvarish yaxshilandi.' },
+    ['Londonda birinchi Butunjahon ko‘rgazmasi bo‘lib o‘tdi.', 'Dunyoning yirik shaharlarida gaz chiroqlari va zamonaviy ko‘priklar qurildi.'],
+    '1850-yillar texnika ko‘rgazmalari davri.'
+  ),
+  1860: buildClassicDecade(
+    1860, '1860-yillar', 'Cholg‘u ansambli va balladalar',
+    [[196, 246.94, 293.66], [220, 261.63, 329.63], [174.61, 220, 261.63], [130.81, 164.81, 196]],
+    'To‘rli shlyapalar, qisqa jingalak kokillar; erkaklarda tartibli soqol va palto.',
+    'Oltin zanjirli soatlar, qo‘l mehnati kashtali liboslar va teri etiklar.',
+    [
+      { title: 'Kimyogar va tadqiqotchi', description: 'Kimyoviy elementlarning davriy jadvali ilm-fanda ulkan burilish yasadi.' },
+      { title: 'Temiryo‘l muhandisi', description: 'Qit’alararo temiryo‘llar va Suvaysh kanali dunyo savdosini o‘zgartirdi.' },
+      { title: 'Bosmaxona ustasi', description: 'O‘zbek va jahon adabiyoti bosma nusxalari keng tarqala boshladi.' },
+    ],
+    { title: 'Qizil Xoch va Davriy jadval', description: 'Xalqaro insonparvarlik yordami tashkiloti tuzildi va Mendeleyev jadvali yaratildi.' },
+    ['Suvaysh kanali ochilishi dengiz yo‘llarini minglab kilometrga qisqartirdi.', 'Toshkentda ilk zamonaviy gazeta va bosmaxona tashkil topdi.'],
+    '1860-yillar ilm-fan va xalqaro yo‘llar davri.'
+  ),
+  1870: buildClassicDecade(
+    1870, '1870-yillar', 'Impressionizm davri fortepiano ohangi',
+    [[146.83, 174.61, 220], [196, 246.94, 293.66], [261.63, 329.63, 392], [220, 261.63, 329.63]],
+    'Orqa qismi hajmli ko‘ylaklar (turnyur) va nafis shlyapalar; erkaklarda qisqa soch va mo‘ylov.',
+    'Kichik soyabonlar, qo‘l soatlari, ipak sharflar va ko‘zoynaklar.',
+    [
+      { title: 'Elektr muhandisi', description: 'Telefon va elektr lampochkasining ixtirosi dunyoni yoritdi.' },
+      { title: 'Rassom va fotograf', description: 'Yangi ranglar va portret fotografiyasi san’atda ommalashdi.' },
+      { title: 'O‘qituvchi va ma’rifatparvar', description: 'Turkistonda “Turkiston viloyatining gazeti” orqali ilm-ma’rifat tarqaldi.' },
+    ],
+    { title: 'Telefon va elektr lampochkasi', description: 'Insoniyat ilk bor sim orqali ovoz eshitdi va elektr nurida tunni yoritdi.' },
+    ['Toshkentda birinchi ommaviy kutubxona (1870) o‘z eshiklarini ochdi.', 'Tomas Edison fonografni yaratib, ovozni yozib olish davrini boshladi.'],
+    '1870-yillar elektr va ovoz kashfiyotlari.'
+  ),
+  1880: buildClassicDecade(
+    1880, '1880-yillar', 'Klassik simfonik va teatr musiqasi',
+    [[174.61, 220, 261.63], [220, 261.63, 329.63], [196, 246.94, 293.66], [261.63, 329.63, 392]],
+    'Baland yoqali ko‘ylaklar, yig‘ilgan sochlar; erkaklarda silindr yoki bowler shlyapa.',
+    'Qo‘l soatlari, cho‘ntak termometrlari, charm sumkalar.',
+    [
+      { title: 'Avtomobil mexanigi', description: 'Benzinli ilk avtomobillar yaratilib, transport inqilobi boshlandi.' },
+      { title: 'Mikrobiolog va shifokor', description: 'Lui Paster quturishga qarshi vaksina bilan ko‘plab hayotlarni saqladi.' },
+      { title: 'Bino muhandisi', description: 'Eyfel minorasi va ilk osmono‘par binolar metall konstruksiya qudratini ko‘rsatdi.' },
+    ],
+    { title: 'Quturishga qarshi vaksina va Eyfel minorasi', description: 'Mikrobiologiya tibbiyotni yangi bosqichga ko‘tardi, Parijda Eyfel minorasi qurildi.' },
+    ['Parijda Eyfel minorasi (1889) ochildi.', 'Karl Bens tarixdagi birinchi ichki yonuv dvigatelli avtomobilni patentladi.'],
+    '1880-yillar muhandislik mo‘jizalari davri.'
+  ),
+  1890: buildClassicDecade(
+    1890, '1890-yillar', 'Kech XIX asr romantik ohangi',
+    [[220, 261.63, 329.63], [164.81, 196, 246.94], [174.61, 220, 261.63], [196, 246.94, 293.66]],
+    '“Gibson girl” uslubidagi yumshoq baland sochlar; erkaklarda uch qismli klassik kostyum.',
+    'Kichik velosipedlar, cho‘ntak fotoapparatlari va ipak galstuklar.',
+    [
+      { title: 'Kino operatori', description: 'Aka-uka Lyumyerlar kino san’atini boshlab berishdi.' },
+      { title: 'Radio muhandisi', description: 'Simsiz aloqa va rentgen nurlari ilm-fanda yangi ufq ochdi.' },
+      { title: 'Temiryo‘l xodimi', description: 'Transkaspiy temiryo‘li Samarqand va Toshkentgacha yetib keldi.' },
+    ],
+    { title: 'Ilk zamonaviy Olimpiada va rentgen nurlari', description: '1896-yilda Afinada zamonaviy Olimpiya o‘yinlari tiklandi, rentgen tibbiyotga kirdi.' },
+    ['Samarqand va Toshkent temiryo‘l bilan bog‘landi.', 'Dunyoda ilk kinoseans namoyish etildi (1895).'],
+    '1890-yillar kino va radio tug‘ilgan davr.'
+  ),
+  1900: buildClassicDecade(
+    1900, '1900-yillar', 'Yangi asr regtaym va orkestr ohangi',
+    [[261.63, 329.63, 392], [196, 246.94, 293.66], [220, 261.63, 329.63], [174.61, 220, 261.63]],
+    'Katta gulli shlyapalar va nafis uzun ko‘ylaklar; erkaklarda klassik kostyum va kepka.',
+    'Ilk bilak soatlar, fotoapparatlar va charm qo‘lqoplar.',
+    [
+      { title: 'Uchuvchi va aviakonstruktor', description: 'Rayt birodarlarning parvozi insoniyatning osmonga ko‘tarilish orzusini ro‘yobga chiqardi.' },
+      { title: 'Jadid o‘qituvchi', description: 'Turkistonda yangi usul maktablari va ma’rifatparvarlik harakati kuchaydi.' },
+      { title: 'Fizik olim', description: 'Eynshteynning nisbiylik nazariyasi fizika fanini tubdan yangiladi.' },
+    ],
+    { title: 'Birinchi parvoz va Nobel mukofoti', description: '1901-yildan Nobel mukofotlari topshirila boshlandi, 1903-yilda ilk samolyot uchdi.' },
+    ['Toshkent va Orenburg o‘rtasida temiryo‘l ochildi (1906).', 'Ford Model T avtomobili ommaviy transport davrini boshladi.'],
+    '1900-yillar aviatsiya va ma’rifat davri.'
+  ),
+  1910: buildClassicDecade(
+    1910, '1910-yillar', 'Erta jaz va gramofon akkordlari',
+    [[196, 246.94, 293.66], [174.61, 220, 261.63], [261.63, 329.63, 392], [220, 261.63, 329.63]],
+    'Qisqarishni boshlagan sochlar va yengilroq liboslar; erkaklarda qisqa palto.',
+    'Gramofonlar, kichik metall soatlar va qulay sayohat sumkalari.',
+    [
+      { title: 'Shifokor va hamshira', description: 'Urush va pandemiya yillarida shifokorlar eng qahramonona kasb egalari bo‘ldi.' },
+      { title: 'O‘qituvchi va yozuvchi', description: 'Abdulla Qodiriy, Cho‘lpon va Fitrat kabi ijodkorlar yangi o‘zbek adabiyotini boshladi.' },
+      { title: 'Konveyer muhandisi', description: 'Avtomobil zavodlarida ommaviy ishlab chiqarish tizimi joriy etildi.' },
+    ],
+    { title: 'Panama kanali va zamonaviy universitetlar', description: 'Ikki okeanni bog‘lovchi Panama kanali ochildi, Toshkentda oliy ta’lim muassasasi tashkil topdi.' },
+    ['Toshkentda ilk oliy o‘quv yurti (hozirgi O‘zMU) poydevori qo‘yildi.', 'Ovoz yozuvchi gramofonlar uylarda mashhur bo‘la boshladi.'],
+    '1910-yillar tarixiy burilishlar davri.'
+  ),
+  1920: buildClassicDecade(
+    1920, '1920-yillar', 'Sving va klassik jaz ohangi',
+    [[261.63, 329.63, 392], [220, 261.63, 329.63], [146.83, 174.61, 220], [196, 246.94, 293.66]],
+    'Qisqa “bob” soch turmagi va lenta bog‘ichlar; erkaklarda silliq taralgan soch va fedor shlyapa.',
+    'Marvarid marjonlar, dumaloq ko‘zoynaklar, qisqa charm kurtkalar.',
+    [
+      { title: 'Radio diktori va muhandis', description: 'Radio eshittirishlar har bir xonadonga kirib kelib, axborotni tezlashirdi.' },
+      { title: 'Bakteriolog olim', description: 'Penitsillin kashfiyoti tibbiyot tarixida millionlab hayotlarni saqlab qoldi.' },
+      { title: 'Quruvchi va o‘qituvchi', description: 'O‘zbekistonda yangi maktablar, teatrlar va sanoat korxonalari ochildi.' },
+    ],
+    { title: 'Insulin va penitsillin kashfiyoti', description: 'Qandli diabetni davolash uchun insulin va infeksiyalarga qarshi penitsillin topildi.' },
+    ['1924-yilda O‘zbekiston SSR tashkil etildi va Samarqand ilk poytaxt bo‘ldi.', 'Ilk ovozli filmlar kino zalida shov-shuv ko‘tardi.'],
+    '1920-yillar radio, kino va kashfiyotlar davri.'
+  ),
+  1930: buildClassicDecade(
+    1930, '1930-yillar', 'Oltin sving va orkestr sadosi',
+    [[174.61, 220, 261.63], [146.83, 174.61, 220], [196, 246.94, 293.66], [261.63, 329.63, 392]],
+    'Yumshoq to‘lqinli uzunchoq sochlar; erkaklarda keng yelkali klassik kostyum.',
+    'Tweed palto, qo‘l soatlari, kichik sumkalar va beret shlyapalar.',
+    [
+      { title: 'Irrigatsiya va qurilish muhandisi', description: 'Katta Farg‘ona kanali kabi yirik suv inshootlari xalq hashari bilan qurildi.' },
+      { title: 'Kino aktyori va rejissyor', description: '“O‘zbekfilm” studiyasi ilk milliy badiiy filmlarni suratga oldi.' },
+      { title: 'Uchuvchi va astronom', description: 'Pluton kashf etildi va qit’alararo aviatsiya parvozlari kengaydi.' },
+    ],
+    { title: 'Katta Farg‘ona kanali va ilk televizorlar', description: 'Minglab odamlar birgalikda kanal qazishdi, televideniye sinovlari boshlandi.' },
+    ['Toshkent O‘zbekiston poytaxti sifatida belgilandi (1930).', 'Ilk jahon futbol chempionati Urugvayda o‘tkazildi (1930).'],
+    '1930-yillar ulkan qurilishlar va kino davri.'
+  ),
+  1940: buildClassicDecade(
+    1940, '1940-yillar', 'Urushdan keyingi iliq orkestr ohangi',
+    [[220, 261.63, 329.63], [174.61, 220, 261.63], [196, 246.94, 293.66], [130.81, 164.81, 196]],
+    'Orqaga o‘ralgan “victory rolls” soch turmagi; erkaklarda qisqa tartibli soch.',
+    'Amaliy paltolar, qalin charmli poyabzal va klassik ro‘mollar.',
+    [
+      { title: 'Shifokor va evakuatsiya yordamchisi', description: 'O‘zbekistonda urush yillarida yuz minglab odamlarga boshpana va mehr berildi.' },
+      { title: 'Akademiya olimi', description: '1943-yilda O‘zbekiston Fanlar akademiyasi tashkil etildi.' },
+      { title: 'Elektronika muhandisi', description: 'Ilk kompyuterlar va tranzistor ixtirosi raqamli asrni ochdi.' },
+    ],
+    { title: 'BMT tashkil topishi va tinchlik', description: 'Ikkinchi jahon urushi yakunlandi va xalqaro tinchlik uchun BMT tuzildi.' },
+    ['Toshkentda Alisher Navoiy nomidagi Opera va balet teatri ochildi (1947).', 'Ilk tranzistor (1947) zamonaviy elektronika asosini qo‘ydi.'],
+    '1940-yillar matonat va tiklanish davri.'
+  ),
   1950: {
     decade: 1950,
     label: '1950-yillar',

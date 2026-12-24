@@ -47,6 +47,7 @@ export function HeroSection({
 
   const maxDay = getDaysInMonth(draftYear, draftMonth);
   const safeDraftDay = Math.min(draftDay, maxDay);
+  const dayExceedsMonth = draftDay > maxDay;
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -153,7 +154,7 @@ export function HeroSection({
               </h1>
               <p className="text-base text-ink-muted leading-relaxed max-w-2xl mb-8">
                 Tug‘ilgan sanangizni kiriting va o‘sha yilning muhim hodisalari, gazeta sarlavhalari,
-                mashhur qo‘shiqlari, kino va seriallari, tungi osmon xaritasi, o‘rtacha oylik maosh,
+                mashhur qo‘shiqlari, kino va seriallari, mashhur o‘yinlari, tungi osmon xaritasi, o‘rtacha oylik maosh,
                 qonunlar hamda moda trendlarini bir sahifada o‘qing.
               </p>
             </div>
@@ -163,18 +164,18 @@ export function HeroSection({
               className="bg-paper-pure border border-rule p-5 sm:p-6 no-print"
               aria-label="Tug‘ilgan sanani kiritish"
             >
-              <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-4">
+              <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-3">
                 <div>
                   <label htmlFor="birth-day" className="block text-xs font-medium text-ink-muted mb-1.5">
-                    Kun
+                    Kun (1–31)
                   </label>
                   <select
                     id="birth-day"
-                    value={safeDraftDay}
+                    value={draftDay}
                     onChange={(e) => setDraftDay(Number(e.target.value))}
                     className="w-full h-11 px-3 bg-paper border border-rule text-sm font-mono tabular-nums text-ink focus:border-lapis"
                   >
-                    {Array.from({ length: maxDay }, (_, i) => i + 1).map((d) => (
+                    {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
                       <option key={d} value={d}>
                         {d}
                       </option>
@@ -223,13 +224,19 @@ export function HeroSection({
                 </div>
               </div>
 
+              {dayExceedsMonth && (
+                <p className="mb-3 text-xs text-crimson font-mono">
+                  {UZBEK_MONTHS[draftMonth - 1]} oyida {maxDay} kun bor — hisoblashda {maxDay}-sana ishlatiladi yoki 31 kunli oyni tanlang.
+                </p>
+              )}
+
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <button
                     type="submit"
                     className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-medium text-paper-pure bg-lapis hover:bg-lapis-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <span>Boshlash (1–2 daqiqa)</span>
+                    <span>Boshlash (~1 daqiqa)</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
 
@@ -261,7 +268,7 @@ export function HeroSection({
                 </div>
               </div>
               <p className="mt-3 text-xs text-ink-soft">
-                “Boshlash” bosilsa qushlar, eng ko‘p yeyilgan taomlar, qishki qor va mavsumiy mevalar haqiqiy manbalardan yig‘iladi (1–2 daqiqa, ungacha kofe va o‘yincha tayyor).
+                “Boshlash” bosilsa qushlar, eng ko‘p yeyilgan taomlar, qishki qor va mavsumiy mevalar haqiqiy manbalardan ~1 daqiqa ichida to‘liq yig‘iladi (ungacha rasm chizish, kofe va o‘yincha tayyor).
               </p>
             </form>
           </div>

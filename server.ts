@@ -4,13 +4,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI } from '@google/genai';
+import { registerCommunityRoutes } from './serverCommunity.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
-const MIN_YEAR = 1950;
+const MIN_YEAR = 1800;
 const MAX_YEAR = 2026;
 const DATA_DIR = path.resolve(__dirname, 'data');
 const RATINGS_FILE = path.resolve(DATA_DIR, 'ratings.json');
@@ -408,11 +409,14 @@ app.get('/api/health', (_req: Request, res: Response) => {
   res.json({ ok: true });
 });
 
+// Community auth, reviews & admin panel routes (persistent data/community.json)
+registerCommunityRoutes(app, DATA_DIR, MIN_YEAR, MAX_YEAR);
+
 // Community star ratings: GET
 app.get('/api/ratings/:year', (req: Request, res: Response) => {
   const year = Number(req.params.year);
   if (!Number.isInteger(year) || year < MIN_YEAR || year > MAX_YEAR) {
-    res.status(400).json({ error: 'Yil 1950 dan 2026 gacha bo‘lishi kerak.' });
+    res.status(400).json({ error: 'Yil 1800 dan 2026 gacha bo‘lishi kerak.' });
     return;
   }
   res.json(computeRatingSummary(year));
@@ -423,7 +427,7 @@ app.post('/api/ratings/:year', (req: Request, res: Response) => {
   const year = Number(req.params.year);
   const rating = Number(req.body?.rating);
   if (!Number.isInteger(year) || year < MIN_YEAR || year > MAX_YEAR) {
-    res.status(400).json({ error: 'Yil 1950 dan 2026 gacha bo‘lishi kerak.' });
+    res.status(400).json({ error: 'Yil 1800 dan 2026 gacha bo‘lishi kerak.' });
     return;
   }
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
@@ -610,6 +614,7 @@ async function fetchJsonWithTimeout(url: string, timeoutMs = 6000): Promise<unkn
 }
 
 async function fetchRealWeather(year: number, month: number, day: number): Promise<RealWinterWeather | null> {
+  if (year < 1940) return null;
   const today = new Date();
   const targetYear = Math.min(year, today.getUTCFullYear());
   const startDate = `${targetYear - 1}-12-01`;
@@ -760,7 +765,9 @@ function buildFallbackFromRealSources(
 
   const winterText = weather
     ? `Open-Meteo arxiviga ko‘ra, Toshkentda ${weather.periodLabel} qish mavsumida jami ${weather.winterSnowCm} sm qor yog‘gan (${weather.snowyDays} kun qorli).`
-    : `${year}-yil qish mavsumi bo‘yicha meteorologik ma’lumotlar yig‘ildi.`;
+    : year < 1940
+      ? `Open-Meteo instrumental ob-havo arxivi 1940-yildan boshlanadi. Shu sababli ${year}-yil uchun Toshkent qor o‘lchovi mavjud emas, ammo tarixiy voqealar Wikipedia manbalaridan olindi.`
+      : `${year}-yil qish mavsumi bo‘yicha meteorologik ma’lumotlar yig‘ildi.`;
 
   const bdayWeatherText =
     weather && weather.birthdayTempMeanC !== null
@@ -786,7 +793,9 @@ function buildFallbackFromRealSources(
       summary: winterText + bdayWeatherText,
       uzbekistanSnow: weather
         ? `Toshkentda ${weather.periodLabel}: jami ${weather.winterSnowCm} sm qor, ${weather.snowyDays} kun qor yog‘gan, jami yog‘ingarchilik ${weather.precipitationMm} mm.`
-        : 'O‘zbekiston qishki ob-havo ma’lumoti.',
+        : year < 1940
+          ? 'Instrumental arxiv 1940-yildan boshlanadi'
+          : 'O‘zbekiston qishki ob-havo ma’lumoti.',
       worldRecord: winterHits[0]?.snippet || `${year}-yilda shimoliy yarim sharda qishki qor bo‘ronlari kuzatilgan.`,
       avgTemp: weather
         ? `O‘rtacha ${weather.avgTempC}°C (eng past ${weather.minTempC}°C, eng yuqori ${weather.maxTempC}°C)`
@@ -839,6 +848,26 @@ function buildFallbackFromRealSources(
         fruit: 'Anjir va sitrus',
         fruitNote: 'O‘rta yer dengizi bog‘dorchiligi.',
       },
+      {
+        country: 'Fransiya',
+        isoNumeric: '250',
+        lat: 46.2,
+        lon: 2.2,
+        title: `${year}-yil Yevropada`,
+        summary: 'Yevropa madaniyati, ilm-fani va matbuotining muhim markazlaridan biri.',
+        fruit: 'Uzum va nok',
+        fruitNote: 'An’anaviy bog‘ hosili.',
+      },
+      {
+        country: 'Misr',
+        isoNumeric: '818',
+        lat: 26.8,
+        lon: 30.8,
+        title: `${year}-yil Shimoliy Afrikada`,
+        summary: 'Nil vodiysi va Qizil dengiz savdo yo‘llaridagi tarixiy markaz.',
+        fruit: 'Xurmo va sitrus',
+        fruitNote: 'Issiq iqlim bog‘ mevalari.',
+      },
     ],
     verifiedFacts: [
       ...(weather
@@ -860,7 +889,7 @@ app.post('/api/research-birthday', async (req: Request, res: Response) => {
     !Number.isInteger(month) || month < 1 || month > 12 ||
     !Number.isInteger(day) || day < 1 || day > 31
   ) {
-    res.status(400).json({ error: 'Iltimos, 1950–2026 oralig‘idagi to‘g‘ri sanani kiriting.' });
+    res.status(400).json({ error: 'Iltimos, 1800–2026 oralig‘idagi to‘g‘ri sanani kiriting.' });
     return;
   }
 
@@ -1012,12 +1041,16 @@ Qat'iy talablar:
 - worldPins: 6 ta haqiqiy mamlakat ("860" O'zbekiston majburiy, qolganlari ${year}-yilgi haqiqiy hodisalar ro'y bergan mamlakatlar — to'g'ri lat/lon va 3 xonali ISO numeric kodi bilan: AQSh "840", Rossiya "643", Yaponiya "392", Buyuk Britaniya "826", Fransiya "250", Germaniya "276", Xitoy "156", Braziliya "076", Misr "818", Hindiston "356", Turkiya "792", Italiya "380", Qozog'iston "398", Liviya "434", Ispaniya "724").`;
 
     try {
-      const interaction = await ai.interactions.create({
+      const geminiPromise = ai.interactions.create({
         model: 'gemini-helium',
         input: prompt,
         store: false,
         generation_config: { thinking_level: 'low' },
       });
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        setTimeout(() => reject(new Error('Gemini timeout (25s)')), 25000);
+      });
+      const interaction = await Promise.race([geminiPromise, timeoutPromise]);
       const parsed = extractJsonObject(interaction.output_text || '');
       if (parsed) {
         normalized = normalizeResearchPayload(parsed);

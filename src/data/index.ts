@@ -1,5 +1,8 @@
 import { getDecadeProfile, HERO_IMAGE, FASHION_IMAGE } from './decades';
 import type { RawYearRecord, YearChronicle } from './types';
+import { YEARS_1800_1849 } from './years1800_1849';
+import { YEARS_1850_1899 } from './years1850_1899';
+import { YEARS_1900_1949 } from './years1900_1949';
 import { YEARS_1950_1979 } from './years1950_1979';
 import { YEARS_1980_1992 } from './years1980_1992';
 import { YEARS_1993_2004 } from './years1993_2004';
@@ -9,10 +12,13 @@ import { YEARS_2016_2026 } from './years2016_2026';
 export { HERO_IMAGE, FASHION_IMAGE };
 export type * from './types';
 
-export const MIN_YEAR = 1950;
+export const MIN_YEAR = 1800;
 export const MAX_YEAR = 2026;
 
 const ALL_RAW_YEARS: RawYearRecord[] = [
+  ...YEARS_1800_1849,
+  ...YEARS_1850_1899,
+  ...YEARS_1900_1949,
   ...YEARS_1950_1979,
   ...YEARS_1980_1992,
   ...YEARS_1993_2004,

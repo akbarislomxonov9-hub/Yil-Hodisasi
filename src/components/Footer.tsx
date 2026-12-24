@@ -3,13 +3,15 @@ interface FooterProps {
 }
 
 const DECADE_JUMPS = [
+  { label: '1800-yillar', year: 1808 },
+  { label: '1850-yillar', year: 1859 },
+  { label: '1900-yillar', year: 1905 },
+  { label: '1930-yillar', year: 1939 },
   { label: '1950-yillar', year: 1958 },
-  { label: '1960-yillar', year: 1969 },
   { label: '1970-yillar', year: 1977 },
   { label: '1980-yillar', year: 1985 },
   { label: '1990-yillar', year: 1991 },
   { label: '2000-yillar', year: 2002 },
-  { label: '2010-yillar', year: 2016 },
   { label: '2020-yillar', year: 2024 },
 ];
 
@@ -21,7 +23,7 @@ export function Footer({ onJumpYear }: FooterProps) {
           <div>
             <p className="font-serif text-xl font-bold text-ink">Vaqt Solnomasi</p>
             <p className="mt-1 text-sm text-ink-soft max-w-md">
-              1950–2026-yillar oralig‘idagi tarixiy xronika, madaniyat, matbuot, tungi osmon va
+              1800–2026-yillar oralig‘idagi tarixiy xronika, madaniyat, matbuot, tungi osmon va
               kundalik hayot arxivi.
             </p>
           </div>
@@ -42,7 +44,7 @@ export function Footer({ onJumpYear }: FooterProps) {
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-ink-soft">
           <p>© 2026 Vaqt Solnomasi. Barcha ma’lumotlar ma’rifiy va tarixiy-tanishtiruv maqsadida jamlangan.</p>
-          <p className="font-mono tabular-nums">1950 — 2026 · 77 yillik arxiv</p>
+          <p className="font-mono tabular-nums">1800 — 2026 · 227 yillik arxiv</p>
         </div>
       </div>
     </footer>

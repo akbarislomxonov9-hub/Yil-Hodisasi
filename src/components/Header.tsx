@@ -1,24 +1,28 @@
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { LogOut, Menu, User, X } from 'lucide-react';
+import type { UserPublicProfile } from '../data/communityTypes';
 
 interface HeaderProps {
   onSelectYearClick: () => void;
+  currentUser: UserPublicProfile | null;
+  onOpenAuth: () => void;
+  onLogout: () => void;
 }
 
 const NAV_LINKS = [
   { href: '#hodisalar', label: 'Hodisalar' },
   { href: '#gazeta', label: 'Gazeta' },
   { href: '#madaniyat', label: 'Musiqa va kino' },
+  { href: '#oyinlar', label: 'O‘yinlar' },
   { href: '#yulduzlar', label: 'Yulduzlar' },
-  { href: '#hayot', label: 'Hayot va moda' },
 ];
 
-export function Header({ onSelectYearClick }: HeaderProps) {
+export function Header({ onSelectYearClick, currentUser, onOpenAuth, onLogout }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-40 bg-paper/95 backdrop-blur-sm border-b border-rule">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
         <a
           href="#top"
           className="font-serif text-xl font-bold tracking-tight text-ink whitespace-nowrap shrink-0"
@@ -28,7 +32,7 @@ export function Header({ onSelectYearClick }: HeaderProps) {
 
         <nav
           aria-label="Asosiy bo‘limlar"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-ink-muted"
+          className="hidden md:flex items-center gap-6 text-sm font-medium text-ink-muted"
         >
           {NAV_LINKS.map((link) => (
             <a
@@ -41,7 +45,34 @@ export function Header({ onSelectYearClick }: HeaderProps) {
           ))}
         </nav>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
+          {currentUser ? (
+            <div className="hidden sm:flex items-center gap-2 border border-rule bg-paper-pure px-2.5 py-1.5 text-xs">
+              <User className="w-3.5 h-3.5 text-lapis" />
+              <span className="font-medium text-ink max-w-[100px] truncate">
+                {currentUser.username}
+              </span>
+              <button
+                type="button"
+                onClick={onLogout}
+                className="text-ink-soft hover:text-crimson cursor-pointer"
+                title="Chiqish"
+                aria-label="Chiqish"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenAuth}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-rule bg-paper-pure text-ink hover:border-lapis hover:text-lapis transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <User className="w-3.5 h-3.5" />
+              <span>Kirish</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => {
@@ -78,13 +109,36 @@ export function Header({ onSelectYearClick }: HeaderProps) {
                 {link.label}
               </a>
             ))}
+            {currentUser ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onLogout();
+                }}
+                className="py-2 text-left text-xs font-mono text-crimson border-b border-rule/60 cursor-pointer"
+              >
+                {currentUser.username} · Chiqish
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenAuth();
+                }}
+                className="mt-1 w-full px-4 py-2 text-sm font-medium border border-rule bg-paper-pure text-ink cursor-pointer"
+              >
+                Kirish / Ro‘yxatdan o‘tish
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
                 setMenuOpen(false);
                 onSelectYearClick();
               }}
-              className="mt-2 w-full px-4 py-2.5 text-sm font-medium text-paper-pure bg-lapis hover:bg-lapis-hover transition-colors cursor-pointer"
+              className="mt-1 w-full px-4 py-2.5 text-sm font-medium text-paper-pure bg-lapis hover:bg-lapis-hover transition-colors cursor-pointer"
             >
               Yilni tanlash
             </button>

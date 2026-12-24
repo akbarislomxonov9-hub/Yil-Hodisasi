@@ -7,14 +7,25 @@ import {
   type BirthDate,
 } from './data';
 import type { BirthdayResearchResponse, CelebrityPhotoResult } from './data/liveTypes';
+import type { CommunityPublicSnapshot, UserPublicProfile } from './data/communityTypes';
 import { getPersonalStats } from './utils/astronomy';
 import { exportSlideshowVideo } from './utils/exportBundle';
+import {
+  fetchBirthdayResearchClientSide,
+  fetchCelebrityPhotoClientSide,
+} from './utils/clientResearch';
+import {
+  fetchCommunityPublic,
+  logoutUser,
+  trackUserResearch,
+} from './utils/communityClient';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { ExportBar } from './components/ExportBar';
 import { EventsSection } from './components/EventsSection';
 import { NewspaperSection } from './components/NewspaperSection';
 import { CultureSection } from './components/CultureSection';
+import { EraGamesSection } from './components/EraGamesSection';
 import { YearRatingSection } from './components/YearRatingSection';
 import { WorldMapSection } from './components/WorldMapSection';
 import { StarsAndSkySection } from './components/StarsAndSkySection';
@@ -23,6 +34,8 @@ import { CompareYearsSection } from './components/CompareYearsSection';
 import { Footer } from './components/Footer';
 import { ResearchLoadingModal } from './components/ResearchLoadingModal';
 import { SlideVideoModal } from './components/SlideVideoModal';
+import { AuthModal } from './components/AuthModal';
+import { AdminPanelModal } from './components/AdminPanelModal';
 
 const STORAGE_KEY = 'vaqt_solnomasi_birthdate';
 const DEFAULT_DATE: BirthDate = { day: 15, month: 3, year: 1998 };
@@ -79,8 +92,40 @@ export function App() {
   const [mp4Progress, setMp4Progress] = useState(0);
   const [mp4ProgressText, setMp4ProgressText] = useState('');
 
+  // User auth, public community snapshot & secret admin panel (Ctrl+Shift+A)
+  const [currentUser, setCurrentUser] = useState<UserPublicProfile | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authReason, setAuthReason] = useState<string | null>(null);
+  const [pendingResearchDate, setPendingResearchDate] = useState<BirthDate | null>(null);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [community, setCommunity] = useState<CommunityPublicSnapshot | null>(null);
+
   const dateKey = `${birthDate.year}-${birthDate.month}-${birthDate.day}`;
   const currentResearch = researchByDate[dateKey] ?? null;
+
+  const refreshCommunity = useCallback(() => {
+    fetchCommunityPublic()
+      .then((snap) => setCommunity(snap))
+      .catch(() => {
+        // ignore offline errors
+      });
+  }, []);
+
+  useEffect(() => {
+    refreshCommunity();
+  }, [refreshCommunity]);
+
+  // Global secret shortcut: Ctrl + Shift + A opens Admin Panel passcode prompt
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key.toLowerCase() === 'a' || e.code === 'KeyA')) {
+        e.preventDefault();
+        setAdminOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     try {
@@ -96,21 +141,28 @@ export function App() {
     document.title = `${birthDate.year}-yil solnomasi — Vaqt Solnomasi`;
   }, [birthDate]);
 
-  // Fetch real portrait photos for current year's celebrities
+  // Fetch real portrait photos (server API first, direct Wikipedia CORS fallback for Vercel/static)
   useEffect(() => {
     let active = true;
     for (const person of chronicle.celebrities) {
       if (attemptedPhotosRef.current.has(person.name)) continue;
       attemptedPhotosRef.current.add(person.name);
+
       fetch(`/api/celebrity-photo?name=${encodeURIComponent(person.name)}&year=${chronicle.year}`)
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data: CelebrityPhotoResult | null) => {
+        .then(async (res) => {
+          if (res.ok) {
+            const contentType = res.headers.get('content-type') || '';
+            if (contentType.includes('application/json')) {
+              return (await res.json()) as CelebrityPhotoResult;
+            }
+          }
+          return fetchCelebrityPhotoClientSide(person.name);
+        })
+        .catch(() => fetchCelebrityPhotoClientSide(person.name))
+        .then((data) => {
           if (active && data) {
             setCelebrityPhotos((prev) => ({ ...prev, [person.name]: data }));
           }
-        })
-        .catch(() => {
-          // graceful fallback to monogram card
         });
     }
     return () => {
@@ -118,42 +170,69 @@ export function App() {
     };
   }, [chronicle.celebrities, chronicle.year]);
 
-  const startBirthdayResearch = useCallback(async (targetDate: BirthDate) => {
+  const runBirthdayResearch = useCallback(async (targetDate: BirthDate) => {
     const safe = sanitizeDate(targetDate);
+    const targetChronicle = getYearChronicle(safe.year);
     setBirthDate(safe);
     setResearchModalOpen(true);
     setResearchStatus('loading');
     setResearchError(null);
     setIsResearching(true);
+    void trackUserResearch(safe.year);
 
     try {
-      const res = await fetch('/api/research-birthday', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(safe),
-      });
-      const json = (await res.json().catch(() => null)) as
-        | (BirthdayResearchResponse & { error?: string })
-        | null;
+      let json: BirthdayResearchResponse | null = null;
 
-      if (!res.ok || !json || !json.data) {
-        setResearchStatus('error');
-        setResearchError(
-          json?.error || 'Manbalardan ma’lumot yig‘ib bo‘lmadi. Keyinroq qayta urinib ko‘ring.'
-        );
-        return;
+      // 1. Try server /api/research-birthday (works in AI Studio Express & Vercel Serverless, capped at 45s)
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 45000);
+      try {
+        const res = await fetch('/api/research-birthday', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(safe),
+          signal: controller.signal,
+        });
+        const contentType = res.headers.get('content-type') || '';
+        if (res.ok && contentType.includes('application/json')) {
+          const parsed = (await res.json()) as BirthdayResearchResponse;
+          if (parsed && parsed.data) json = parsed;
+        }
+      } catch {
+        // Fallback to fast direct browser API fetch below
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
+
+      // 2. Fallback: fetch real Open-Meteo + Wikipedia EN/UZ directly from the browser (~2s)
+      if (!json) {
+        json = await fetchBirthdayResearchClientSide(safe, targetChronicle);
       }
 
       const key = `${safe.year}-${safe.month}-${safe.day}`;
-      setResearchByDate((prev) => ({ ...prev, [key]: json }));
+      setResearchByDate((prev) => ({ ...prev, [key]: json! }));
       setResearchStatus('done');
     } catch {
       setResearchStatus('error');
-      setResearchError('Serverga ulanib bo‘lmadi. Internetingizni tekshirib qayta urinib ko‘ring.');
+      setResearchError('Manbalarga ulanib bo‘lmadi. Internet aloqangizni tekshirib qayta urinib ko‘ring.');
     } finally {
       setIsResearching(false);
     }
   }, []);
+
+  const startBirthdayResearch = useCallback(
+    (targetDate: BirthDate) => {
+      const safe = sanitizeDate(targetDate);
+      if (!currentUser) {
+        setPendingResearchDate(safe);
+        setAuthReason('Ma’lumotlarni yig‘ishni boshlash uchun username va 6 xonali oddiy kod bilan ro‘yxatdan o‘ting yoki kiring.');
+        setAuthModalOpen(true);
+        return;
+      }
+      void runBirthdayResearch(safe);
+    },
+    [currentUser, runBirthdayResearch]
+  );
 
   const exportContext = useMemo(
     () => ({
@@ -204,7 +283,18 @@ export function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-paper text-ink">
-      <Header onSelectYearClick={handleSelectYearClick} />
+      <Header
+        onSelectYearClick={handleSelectYearClick}
+        currentUser={currentUser}
+        onOpenAuth={() => {
+          setAuthReason(null);
+          setAuthModalOpen(true);
+        }}
+        onLogout={() => {
+          void logoutUser();
+          setCurrentUser(null);
+        }}
+      />
 
       <main className="flex-1">
         <HeroSection
@@ -234,8 +324,15 @@ export function App() {
           onOpenSlides={() => setSlidesOpen(true)}
         />
 
-        {/* Community Star Rating right in the middle of the site */}
-        <YearRatingSection year={birthDate.year} />
+        <EraGamesSection year={birthDate.year} />
+
+        {/* Community Star Rating + Quick Reviews + Admin-controlled Leaderboard */}
+        <YearRatingSection
+          year={birthDate.year}
+          currentUser={currentUser}
+          community={community}
+          onCommunityUpdated={refreshCommunity}
+        />
 
         {/* Interactive World Map + Live Seasonal Fruits + Birds + Foods + Winter Snow */}
         <WorldMapSection
@@ -282,6 +379,32 @@ export function App() {
         isExportingMp4={isExportingMp4}
         mp4Progress={mp4Progress}
         mp4ProgressText={mp4ProgressText}
+      />
+
+      <AuthModal
+        open={authModalOpen}
+        reasonText={authReason}
+        onClose={() => {
+          setAuthModalOpen(false);
+          setPendingResearchDate(null);
+        }}
+        onAuthenticated={(user) => {
+          setCurrentUser(user);
+          setAuthModalOpen(false);
+          setAuthReason(null);
+          refreshCommunity();
+          if (pendingResearchDate) {
+            const target = pendingResearchDate;
+            setPendingResearchDate(null);
+            void runBirthdayResearch(target);
+          }
+        }}
+      />
+
+      <AdminPanelModal
+        open={adminOpen}
+        onClose={() => setAdminOpen(false)}
+        onSettingsChanged={() => refreshCommunity()}
       />
     </div>
   );
