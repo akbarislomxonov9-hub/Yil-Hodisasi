@@ -297,10 +297,23 @@ export async function submitCommunityReview(input: {
   return localReview;
 }
 
+async function readJsonSafe<T>(res: Response): Promise<T | null> {
+  try {
+    const text = await res.text();
+    if (!text.trim()) return null;
+    return JSON.parse(text) as T;
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchAdminStatus(): Promise<AdminStatusResponse> {
   const res = await fetch('/api/admin/status');
-  if (!res.ok) throw new Error('Serverga ulanib bo‘lmadi.');
-  return (await res.json()) as AdminStatusResponse;
+  const json = await readJsonSafe<AdminStatusResponse & { error?: string }>(res);
+  if (!res.ok || !json || typeof json.configured !== 'boolean') {
+    throw new Error(json?.error || `Admin serveriga ulanib bo‘lmadi (HTTP ${res.status}).`);
+  }
+  return json;
 }
 
 export async function bootstrapAdminPasscode(passcode: string): Promise<string> {
@@ -309,9 +322,9 @@ export async function bootstrapAdminPasscode(passcode: string): Promise<string> 
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ passcode }),
   });
-  const json = (await res.json()) as { token?: string; error?: string };
-  if (!res.ok || !json.token) {
-    throw new Error(json.error || 'Admin kodini saqlab bo‘lmadi.');
+  const json = await readJsonSafe<{ token?: string; error?: string }>(res);
+  if (!res.ok || !json?.token) {
+    throw new Error(json?.error || `Admin kodini saqlab bo‘lmadi (HTTP ${res.status}).`);
   }
   adminToken = json.token;
   return json.token;
@@ -323,9 +336,9 @@ export async function loginAdminPasscode(passcode: string): Promise<string> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ passcode }),
   });
-  const json = (await res.json()) as { token?: string; error?: string };
-  if (!res.ok || !json.token) {
-    throw new Error(json.error || 'Admin kodi noto‘g‘ri.');
+  const json = await readJsonSafe<{ token?: string; error?: string }>(res);
+  if (!res.ok || !json?.token) {
+    throw new Error(json?.error || `Admin kodi noto‘g‘ri yoki server xatosi (HTTP ${res.status}).`);
   }
   adminToken = json.token;
   return json.token;
@@ -336,8 +349,10 @@ export async function fetchAdminDashboard(): Promise<AdminDashboardPayload> {
   const res = await fetch('/api/admin/dashboard', {
     headers: { Authorization: `Bearer ${adminToken}` },
   });
-  const json = (await res.json()) as AdminDashboardPayload & { error?: string };
-  if (!res.ok) throw new Error(json.error || 'Ma’lumotlarni yuklab bo‘lmadi.');
+  const json = await readJsonSafe<AdminDashboardPayload & { error?: string }>(res);
+  if (!res.ok || !json?.stats) {
+    throw new Error(json?.error || `Ma’lumotlarni yuklab bo‘lmadi (HTTP ${res.status}).`);
+  }
   return json;
 }
 
@@ -351,9 +366,9 @@ export async function updateAdminSettings(patch: Partial<CommunitySettings>): Pr
     },
     body: JSON.stringify(patch),
   });
-  const json = (await res.json()) as { settings?: CommunitySettings; error?: string };
-  if (!res.ok || !json.settings) {
-    throw new Error(json.error || 'Sozlamani saqlab bo‘lmadi.');
+  const json = await readJsonSafe<{ settings?: CommunitySettings; error?: string }>(res);
+  if (!res.ok || !json?.settings) {
+    throw new Error(json?.error || `Sozlamani saqlab bo‘lmadi (HTTP ${res.status}).`);
   }
   writeLocalSettings(json.settings);
   return json.settings;
@@ -369,7 +384,10 @@ export async function adminDeleteUser(id: string): Promise<void> {
     },
     body: JSON.stringify({ id }),
   });
-  if (!res.ok) throw new Error('Foydalanuvchini o‘chirib bo‘lmadi.');
+  if (!res.ok) {
+    const json = await readJsonSafe<{ error?: string }>(res);
+    throw new Error(json?.error || `Foydalanuvchini o‘chirib bo‘lmadi (HTTP ${res.status}).`);
+  }
 }
 
 export async function adminDeleteReview(id: string): Promise<void> {
@@ -382,5 +400,8 @@ export async function adminDeleteReview(id: string): Promise<void> {
     },
     body: JSON.stringify({ id }),
   });
-  if (!res.ok) throw new Error('Sharhni o‘chirib bo‘lmadi.');
+  if (!res.ok) {
+    const json = await readJsonSafe<{ error?: string }>(res);
+    throw new Error(json?.error || `Sharhni o‘chirib bo‘lmadi (HTTP ${res.status}).`);
+  }
 }

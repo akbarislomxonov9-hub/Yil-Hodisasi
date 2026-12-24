@@ -1,6 +1,7 @@
 export interface ApiReq {
   method?: string;
-  query: Record<string, string | string[] | undefined>;
+  url?: string;
+  query?: Record<string, string | string[] | undefined>;
   headers?: Record<string, string | string[] | undefined>;
   body?: unknown;
 }
@@ -26,6 +27,18 @@ export const UZ_MONTH_NAMES = [
 export function queryParam(val: string | string[] | undefined): string {
   if (Array.isArray(val)) return val[0] ?? '';
   return typeof val === 'string' ? val : '';
+}
+
+export function extractAction(req: ApiReq, prefix: string): string {
+  const fromQuery = queryParam(req.query?.action);
+  if (fromQuery) return fromQuery;
+  if (typeof req.url === 'string') {
+    const pathname = req.url.split('?')[0];
+    if (pathname.startsWith(prefix)) {
+      return pathname.slice(prefix.length).replace(/\/+$/, '').split('/')[0] ?? '';
+    }
+  }
+  return '';
 }
 
 export function isSafeHttpUrl(raw: unknown): raw is string {

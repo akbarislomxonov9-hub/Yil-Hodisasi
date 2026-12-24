@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { queryParam, type ApiReq, type ApiRes } from '../_shared';
+import { extractAction, type ApiReq, type ApiRes } from '../_shared.js';
 import {
   getVercelCommunityStore,
   hashSecret,
@@ -9,11 +9,12 @@ import {
   validateSixDigitCode,
   validateUsername,
   verifySecret,
-} from '../_communityStore';
+} from '../_communityStore.js';
 
 export default function handler(req: ApiReq, res: ApiRes): void {
-  const action = queryParam(req.query.action);
-  const store = getVercelCommunityStore();
+  try {
+    const action = extractAction(req, '/api/auth/');
+    const store = getVercelCommunityStore();
 
   if (action === 'register' && req.method === 'POST') {
     const body = parseJsonBody(req.body);
@@ -80,4 +81,8 @@ export default function handler(req: ApiReq, res: ApiRes): void {
   }
 
   res.status(404).json({ error: 'Topilmadi.' });
+  } catch (err) {
+    console.error('Auth API error:', err);
+    res.status(500).json({ error: 'Autentifikatsiya serverida xatolik yuz berdi.' });
+  }
 }

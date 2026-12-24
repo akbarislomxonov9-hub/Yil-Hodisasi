@@ -1,15 +1,16 @@
 import crypto from 'node:crypto';
-import { MAX_YEAR, MIN_YEAR, queryParam, sanitizeText, type ApiReq, type ApiRes } from '../_shared';
+import { MAX_YEAR, MIN_YEAR, extractAction, sanitizeText, type ApiReq, type ApiRes } from '../_shared.js';
 import {
   extractBearerToken,
   getVercelCommunityStore,
   parseJsonBody,
   verifyToken,
-} from '../_communityStore';
+} from '../_communityStore.js';
 
 export default function handler(req: ApiReq, res: ApiRes): void {
-  const action = queryParam(req.query.action);
-  const store = getVercelCommunityStore();
+  try {
+    const action = extractAction(req, '/api/community/');
+    const store = getVercelCommunityStore();
 
   if (action === 'public' && req.method === 'GET') {
     const leaderboard = store.settings.showLeaderboardOnSite
@@ -100,4 +101,8 @@ export default function handler(req: ApiReq, res: ApiRes): void {
   }
 
   res.status(404).json({ error: 'Topilmadi.' });
+  } catch (err) {
+    console.error('Community API error:', err);
+    res.status(500).json({ error: 'Hamjamiyat serverida xatolik yuz berdi.' });
+  }
 }

@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { ApiReq } from './_shared';
+import type { ApiReq } from './_shared.js';
 
 export interface StoredUser {
   id: string;

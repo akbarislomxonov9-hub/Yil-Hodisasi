@@ -1,4 +1,4 @@
-import { queryParam, type ApiReq, type ApiRes } from '../_shared';
+import { extractAction, type ApiReq, type ApiRes } from '../_shared.js';
 import {
   extractBearerToken,
   getAdminEnvPasscode,
@@ -10,7 +10,7 @@ import {
   toPublicUser,
   verifySecret,
   verifyToken,
-} from '../_communityStore';
+} from '../_communityStore.js';
 
 function requireAdmin(req: ApiReq, res: ApiRes): boolean {
   const token = verifyToken(extractBearerToken(req));
@@ -22,9 +22,10 @@ function requireAdmin(req: ApiReq, res: ApiRes): boolean {
 }
 
 export default function handler(req: ApiReq, res: ApiRes): void {
-  const action = queryParam(req.query.action);
-  const store = getVercelCommunityStore();
-  const envCode = getAdminEnvPasscode();
+  try {
+    const action = extractAction(req, '/api/admin/');
+    const store = getVercelCommunityStore();
+    const envCode = getAdminEnvPasscode();
 
   if (action === 'status' && req.method === 'GET') {
     if (envCode) {
@@ -134,4 +135,8 @@ export default function handler(req: ApiReq, res: ApiRes): void {
   }
 
   res.status(404).json({ error: 'Topilmadi.' });
+  } catch (err) {
+    console.error('Admin API error:', err);
+    res.status(500).json({ error: 'Admin serverida xatolik yuz berdi.' });
+  }
 }

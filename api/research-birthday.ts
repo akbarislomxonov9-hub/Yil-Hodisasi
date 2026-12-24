@@ -9,7 +9,7 @@ import {
   sanitizeText,
   type ApiReq,
   type ApiRes,
-} from './_shared';
+} from './_shared.js';
 
 interface RealWinterWeather {
   winterSnowCm: number;

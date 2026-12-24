@@ -4,10 +4,10 @@ import {
   queryParam,
   type ApiReq,
   type ApiRes,
-} from './_shared';
+} from './_shared.js';
 
 export default async function handler(req: ApiReq, res: ApiRes): Promise<void> {
-  const rawUrl = queryParam(req.query.url);
+  const rawUrl = queryParam(req.query?.url);
   if (!isAllowedImageUrl(rawUrl)) {
     res.status(400).json({ error: 'Ruxsat etilmagan rasm manbasi.' });
     return;

@@ -6,7 +6,7 @@ import {
   sanitizeText,
   type ApiReq,
   type ApiRes,
-} from './_shared';
+} from './_shared.js';
 
 interface WikiSummaryHit {
   imageUrl: string | null;
@@ -52,7 +52,7 @@ async function searchWikiTitle(lang: 'en' | 'uz', query: string): Promise<string
 }
 
 export default async function handler(req: ApiReq, res: ApiRes): Promise<void> {
-  const rawName = sanitizeText(queryParam(req.query.name), 100);
+  const rawName = sanitizeText(queryParam(req.query?.name), 100);
   if (!rawName || rawName.length < 2) {
     res.status(400).json({ error: 'Shaxs ismi kiritilmadi.' });
     return;
