@@ -62,7 +62,10 @@ export function CompareYearsSection({ primary }: CompareYearsSectionProps) {
   ];
 
   return (
-    <section className="py-16 lg:py-20 bg-paper-alt/50 border-b border-rule no-print">
+    <section
+      id="solishtirish"
+      className="py-16 lg:py-20 bg-paper-alt/50 border-b border-rule no-print scroll-mt-16"
+    >
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div>

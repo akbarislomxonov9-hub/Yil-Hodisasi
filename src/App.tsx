@@ -33,6 +33,7 @@ import { WorldMapSection } from './components/WorldMapSection';
 import { StarsAndSkySection } from './components/StarsAndSkySection';
 import { LifeAndFashionSection } from './components/LifeAndFashionSection';
 import { CompareYearsSection } from './components/CompareYearsSection';
+import { AboutSiteSection } from './components/AboutSiteSection';
 import { Footer } from './components/Footer';
 import { ResearchLoadingModal } from './components/ResearchLoadingModal';
 import { SlideVideoModal } from './components/SlideVideoModal';
@@ -416,6 +417,8 @@ export function App() {
         <LifeAndFashionSection chronicle={chronicle} />
 
         <CompareYearsSection primary={chronicle} />
+
+        <AboutSiteSection />
       </main>
 
       <Footer onJumpYear={handleJumpYear} />
@@ -428,9 +431,6 @@ export function App() {
         sourceCount={currentResearch?.sources.length ?? 0}
         onClose={() => {
           setResearchModalOpen(false);
-          if (researchStatus === 'done') {
-            document.getElementById('xarita')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
         }}
         onRetry={() => void startBirthdayResearch(birthDate)}
       />

@@ -44,6 +44,9 @@ const DRAW_COLORS = [
 function AstrolabeTimeSpinner({ year }: { year: number }) {
   return (
     <div className="relative w-16 h-16 shrink-0 flex items-center justify-center" aria-hidden="true">
+      {/* Subtle golden outer halo pulse */}
+      <span className="absolute inset-0 rounded-full border border-sky-gold/55 animate-ring-pulse" />
+
       {/* Outer rotating ring */}
       <svg
         viewBox="0 0 80 80"
@@ -83,7 +86,7 @@ function AstrolabeTimeSpinner({ year }: { year: number }) {
       </svg>
 
       {/* Center year medallion */}
-      <div className="w-10 h-10 rounded-full bg-sky-deep text-sky-gold font-mono text-[10px] font-semibold flex items-center justify-center border border-sky-gold/60 tabular-nums">
+      <div className="w-10 h-10 rounded-full bg-sky-deep text-sky-gold font-mono text-[10px] font-semibold flex items-center justify-center border border-sky-gold/60 shadow-sm tabular-nums">
         {year}
       </div>
     </div>
@@ -107,7 +110,7 @@ function CoffeeCupVisual({ sips, onSip }: { sips: number; onSip: () => void }) {
             stroke="#C9B282"
             strokeWidth="2.4"
             strokeLinecap="round"
-            className="animate-pulse"
+            className="animate-steam-1"
           />
           <path
             d="M78 40 Q84 26 76 14 Q70 6 78 0"
@@ -116,7 +119,7 @@ function CoffeeCupVisual({ sips, onSip }: { sips: number; onSip: () => void }) {
             strokeOpacity="0.55"
             strokeWidth="2.4"
             strokeLinecap="round"
-            className="animate-pulse"
+            className="animate-steam-2"
           />
           <path
             d="M98 44 Q92 30 100 18 Q106 8 98 2"
@@ -124,7 +127,7 @@ function CoffeeCupVisual({ sips, onSip }: { sips: number; onSip: () => void }) {
             stroke="#C9B282"
             strokeWidth="2.4"
             strokeLinecap="round"
-            className="animate-pulse"
+            className="animate-steam-3"
           />
           <ellipse cx="78" cy="126" rx="56" ry="10" fill="#E6E1D6" stroke="#CFC9BC" strokeWidth="1.5" />
           <path
@@ -553,9 +556,14 @@ export function ResearchLoadingModal({
                 </div>
                 <div className="relative w-full h-2.5 bg-paper-alt border border-rule overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-lapis via-[#2E5B9A] to-[#C99B32] transition-all duration-700"
+                    className="relative h-full bg-gradient-to-r from-lapis via-[#2E5B9A] to-[#C99B32] transition-all duration-700 overflow-hidden"
                     style={{ width: `${progressPct}%` }}
-                  />
+                  >
+                    <span
+                      className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/35 to-transparent animate-shimmer"
+                      aria-hidden="true"
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -619,19 +627,22 @@ export function ResearchLoadingModal({
 
           {status === 'done' && (
             <div className="text-center py-4">
-              <CheckCircle2 className="w-12 h-12 text-lapis mx-auto mb-3" />
+              <div className="relative w-14 h-14 mx-auto mb-3 flex items-center justify-center">
+                <span className="absolute inset-0 rounded-full border border-lapis/35 animate-ring-pulse" aria-hidden="true" />
+                <CheckCircle2 className="w-12 h-12 text-lapis animate-pop-in" />
+              </div>
               <h3 className="font-serif text-2xl font-bold text-ink mb-2">
                 Barcha ma’lumotlar tayyor
               </h3>
               <p className="text-sm text-ink-muted max-w-md mx-auto mb-6">
-                {dateText} uchun qushlar, mashhur taomlar, qishki qor, dunyo xaritasi va mavsumiy mevalar {sourceCount > 0 ? `${sourceCount} ta tasdiqlangan manba` : 'qidiruv natijalari'} asosida qo‘shildi.
+                {dateText} uchun qushlar, mashhur taomlar, qishki qor, dunyo xaritasi va mavsumiy mevalar {sourceCount > 0 ? `${sourceCount} ta tasdiqlangan manba` : 'qidiruv natijalari'} asosida yangilandi.
               </p>
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium text-paper-pure bg-lapis hover:bg-lapis-hover cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium text-paper-pure bg-lapis hover:bg-lapis-hover transition-colors cursor-pointer"
               >
-                <span>Natijalarni ko‘rish</span>
+                <span>Yopish</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

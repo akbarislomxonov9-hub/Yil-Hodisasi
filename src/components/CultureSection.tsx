@@ -41,6 +41,17 @@ const SCREEN_TYPE_LABEL: Record<'film' | 'serial' | 'ozbek', string> = {
   ozbek: 'O‘zbek kinosi',
 };
 
+function EqualizerBars({ className = '' }: { className?: string }) {
+  return (
+    <span className={`inline-flex items-end gap-[2px] h-3 ${className}`} aria-hidden="true">
+      <span className="w-[2.5px] h-full bg-current origin-bottom animate-eq-1" />
+      <span className="w-[2.5px] h-full bg-current origin-bottom animate-eq-2" />
+      <span className="w-[2.5px] h-full bg-current origin-bottom animate-eq-3" />
+      <span className="w-[2.5px] h-full bg-current origin-bottom animate-eq-4" />
+    </span>
+  );
+}
+
 export function CultureSection({ chronicle, onOpenSlides }: CultureSectionProps) {
   const [screenTab, setScreenTab] = useState<ScreenTab>('barchasi');
   const [isMoodPlaying, setIsMoodPlaying] = useState(false);
@@ -120,7 +131,10 @@ export function CultureSection({ chronicle, onOpenSlides }: CultureSectionProps)
 
     Promise.all(
       songCards.map(async (card) => {
-        const hit = await fetchRealTrackPreview(card.searchQuery);
+        const hit = await fetchRealTrackPreview(card.searchQuery, {
+          artist: card.artist,
+          title: card.title,
+        });
         if (!cancelled) {
           setPreviews((prev) => ({ ...prev, [card.key]: hit }));
           setLoadingKeys((prev) => ({ ...prev, [card.key]: false }));
@@ -194,7 +208,10 @@ export function CultureSection({ chronicle, onOpenSlides }: CultureSectionProps)
     let preview = previews[card.key];
     if (preview === undefined) {
       setLoadingKeys((prev) => ({ ...prev, [card.key]: true }));
-      preview = await fetchRealTrackPreview(card.searchQuery);
+      preview = await fetchRealTrackPreview(card.searchQuery, {
+        artist: card.artist,
+        title: card.title,
+      });
       setPreviews((prev) => ({ ...prev, [card.key]: preview ?? null }));
       setLoadingKeys((prev) => ({ ...prev, [card.key]: false }));
     }
@@ -227,6 +244,15 @@ export function CultureSection({ chronicle, onOpenSlides }: CultureSectionProps)
     } finally {
       setDownloadingWav(false);
     }
+  };
+
+  const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = audioRef.current;
+    if (!el || !trackDuration || !Number.isFinite(trackDuration)) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    el.currentTime = ratio * trackDuration;
+    setTrackTime(el.currentTime);
   };
 
   const activeCard = activeTrackKey ? songCards.find((c) => c.key === activeTrackKey) ?? null : null;
@@ -276,13 +302,27 @@ export function CultureSection({ chronicle, onOpenSlides }: CultureSectionProps)
           <div className="lg:col-span-5 flex flex-col items-center sm:items-start lg:sticky lg:top-20">
             <div className="w-full max-w-[360px] bg-paper-alt border border-rule p-6 flex flex-col items-center text-center">
               <div className="relative w-64 h-56 flex items-center justify-center">
+                {/* Ambient golden pulse ring when spinning */}
+                {isVinylSpinning && (
+                  <div
+                    className="pointer-events-none absolute w-48 h-48 -translate-x-3 rounded-full border border-sky-gold/60 animate-ring-pulse"
+                    aria-hidden="true"
+                  />
+                )}
+
                 {/* Turntable platter & spinning vinyl record */}
                 <div
-                  className={`relative w-48 h-48 -translate-x-3 rounded-full bg-ink border-4 border-rule-strong flex items-center justify-center shadow-sm ${
-                    isVinylSpinning ? 'animate-vinyl' : 'animate-vinyl-paused'
+                  className={`relative w-48 h-48 -translate-x-3 rounded-full bg-ink border-4 border-rule-strong flex items-center justify-center shadow-md overflow-hidden transition-shadow duration-500 ${
+                    isVinylSpinning ? 'animate-vinyl shadow-sky-gold/25 shadow-xl' : 'animate-vinyl-paused'
                   }`}
                   aria-hidden="true"
                 >
+                  {/* Specular light sheen across grooves */}
+                  <div
+                    className={`pointer-events-none absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,rgba(255,255,255,0.16)_38deg,transparent_82deg,transparent_180deg,rgba(201,178,130,0.14)_220deg,transparent_265deg)] ${
+                      isVinylSpinning ? 'animate-vinyl-sheen' : 'opacity-20'
+                    }`}
+                  />
                   <div className="absolute inset-3 rounded-full border border-paper-pure/15" />
                   <div className="absolute inset-7 rounded-full border border-paper-pure/12" />
                   <div className="absolute inset-11 rounded-full border border-paper-pure/15" />
@@ -305,7 +345,7 @@ export function CultureSection({ chronicle, onOpenSlides }: CultureSectionProps)
 
                 {/* Animated Tonearm (uchli ignali dastak) */}
                 <div
-                  className="pointer-events-none absolute top-2 right-2 w-24 h-48 origin-[76%_14%] transition-transform duration-700 ease-in-out"
+                  className="pointer-events-none absolute top-2 right-2 w-24 h-48 origin-[76%_14%] transition-transform duration-800 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
                   style={{
                     transform: isVinylSpinning ? 'rotate(24deg)' : 'rotate(-6deg)',
                   }}
@@ -342,12 +382,15 @@ export function CultureSection({ chronicle, onOpenSlides }: CultureSectionProps)
                 )}
               </div>
 
-              <p className="mt-2 text-xs font-mono text-ink-soft">
-                {isTrackPlaying
-                  ? 'Haqiqiy audio yangramoqda'
-                  : isMoodPlaying
-                    ? `${chronicle.decade.label} kayfiyati · Igna plastinkada`
-                    : `${chronicle.year}-yil · Igna kutish holatida`}
+              <p className="mt-2 inline-flex items-center justify-center gap-2 text-xs font-mono text-ink-soft">
+                {isVinylSpinning && <EqualizerBars className="text-lapis" />}
+                <span>
+                  {isTrackPlaying
+                    ? 'Haqiqiy audio yangramoqda'
+                    : isMoodPlaying
+                      ? `${chronicle.decade.label} kayfiyati · Igna plastinkada`
+                      : `${chronicle.year}-yil · Igna kutish holatida`}
+                </span>
               </p>
 
               <p className="mt-1 font-serif text-base font-semibold text-ink line-clamp-1">
@@ -360,14 +403,34 @@ export function CultureSection({ chronicle, onOpenSlides }: CultureSectionProps)
                   ? activePreview.artistName || activeCard.artist
                   : 'Bas, iliq akkordlar yoki asl qo‘shiq namunasi'}
               </p>
+              {activeCard && activePreview?.albumName && (
+                <p className="mt-0.5 text-[10px] font-mono text-ink-soft line-clamp-1">
+                  {activePreview.albumName}
+                </p>
+              )}
 
-              {/* Track progress bar when a real preview is loaded */}
+              {/* Interactive seekable progress bar when a real preview is loaded */}
               {activeCard && activePreview?.previewUrl && (
                 <div className="mt-3 w-full">
-                  <div className="w-full h-1.5 bg-paper border border-rule overflow-hidden">
-                    <div
-                      className="h-full bg-lapis transition-all duration-150"
-                      style={{ width: `${progressPct}%` }}
+                  <div
+                    role="slider"
+                    aria-label="Audio ijro vaqtini o‘zgartirish"
+                    aria-valuemin={0}
+                    aria-valuemax={Math.round(trackDuration)}
+                    aria-valuenow={Math.round(trackTime)}
+                    tabIndex={0}
+                    onClick={handleSeek}
+                    className="group relative w-full h-2.5 flex items-center cursor-pointer"
+                  >
+                    <div className="w-full h-1.5 bg-paper border border-rule overflow-hidden relative">
+                      <div
+                        className="h-full bg-gradient-to-r from-lapis to-[#C99B32] transition-all duration-150 relative"
+                        style={{ width: `${progressPct}%` }}
+                      />
+                    </div>
+                    <span
+                      className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-lapis border border-paper-pure shadow-xs transition-transform group-hover:scale-125"
+                      style={{ left: `${progressPct}%` }}
                     />
                   </div>
                   <div className="mt-1 flex items-center justify-between text-[10px] font-mono text-ink-soft tabular-nums">
@@ -444,21 +507,30 @@ export function CultureSection({ chronicle, onOpenSlides }: CultureSectionProps)
                 return (
                   <div
                     key={song.key}
-                    className={`py-5 px-3 -mx-3 transition-colors flex flex-col sm:flex-row sm:items-start justify-between gap-4 ${
-                      isThisPlaying ? 'bg-paper-alt' : ''
+                    className={`py-5 px-3 -mx-3 transition-all duration-300 border-l-2 flex flex-col sm:flex-row sm:items-start justify-between gap-4 ${
+                      isThisPlaying
+                        ? 'bg-paper-alt border-lapis shadow-xs'
+                        : 'border-transparent hover:bg-paper-alt/40'
                     }`}
                   >
                     <div className="flex items-start gap-3.5 min-w-0">
-                      <div className="w-12 h-12 shrink-0 bg-ink border border-rule overflow-hidden flex items-center justify-center text-sky-gold">
+                      <div className="relative w-12 h-12 shrink-0 bg-ink border border-rule overflow-hidden flex items-center justify-center text-sky-gold">
                         {preview?.artworkUrl ? (
                           <img
                             src={preview.artworkUrl}
                             alt={song.title}
                             loading="lazy"
-                            className="w-full h-full object-cover"
+                            className={`w-full h-full object-cover transition-transform duration-500 ${
+                              isThisPlaying ? 'scale-105' : ''
+                            }`}
                           />
                         ) : (
                           <Music2 className="w-5 h-5 opacity-80" />
+                        )}
+                        {isThisPlaying && (
+                          <span className="absolute inset-0 bg-sky-deep/45 flex items-center justify-center text-sky-gold">
+                            <EqualizerBars />
+                          </span>
                         )}
                       </div>
 
@@ -478,6 +550,12 @@ export function CultureSection({ chronicle, onOpenSlides }: CultureSectionProps)
                         <p className="text-sm font-medium text-ink-muted mt-0.5">
                           {song.artist}
                         </p>
+                        {preview && (
+                          <p className="text-[11px] font-mono text-lapis mt-1 line-clamp-1">
+                            Ijro: {preview.trackName}
+                            {preview.artistName ? ` — ${preview.artistName}` : ''}
+                          </p>
+                        )}
                         <p className="text-sm text-ink-soft mt-1.5 leading-relaxed">
                           {song.note}
                         </p>

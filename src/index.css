@@ -73,6 +73,118 @@
   animation-play-state: paused;
 }
 
+@keyframes vinyl-sheen {
+  0%, 100% {
+    opacity: 0.22;
+    transform: rotate(0deg);
+  }
+  50% {
+    opacity: 0.42;
+    transform: rotate(180deg);
+  }
+}
+
+.animate-vinyl-sheen {
+  animation: vinyl-sheen 7s ease-in-out infinite;
+}
+
+@keyframes eq-bar {
+  0%, 100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-eq-1 {
+  animation: eq-bar 0.72s ease-in-out infinite;
+}
+.animate-eq-2 {
+  animation: eq-bar 0.56s ease-in-out infinite 0.14s;
+}
+.animate-eq-3 {
+  animation: eq-bar 0.84s ease-in-out infinite 0.08s;
+}
+.animate-eq-4 {
+  animation: eq-bar 0.62s ease-in-out infinite 0.24s;
+}
+
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer-sweep 1.8s ease-in-out infinite;
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-pop-in {
+  animation: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes ring-pulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+}
+
+.animate-ring-pulse {
+  animation: ring-pulse 2.1s ease-out infinite;
+}
+
+@keyframes steam-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  40% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-9px);
+  }
+}
+
+.animate-steam-1 {
+  animation: steam-rise 2.4s ease-in-out infinite;
+}
+.animate-steam-2 {
+  animation: steam-rise 2.4s ease-in-out infinite 0.7s;
+}
+.animate-steam-3 {
+  animation: steam-rise 2.4s ease-in-out infinite 1.4s;
+}
+
 .double-rule-top {
   border-top: 3px double var(--color-rule-strong);
 }
@@ -86,7 +198,18 @@
     scroll-behavior: auto;
   }
   .animate-vinyl,
-  .animate-vinyl-paused {
+  .animate-vinyl-paused,
+  .animate-vinyl-sheen,
+  .animate-eq-1,
+  .animate-eq-2,
+  .animate-eq-3,
+  .animate-eq-4,
+  .animate-shimmer,
+  .animate-pop-in,
+  .animate-ring-pulse,
+  .animate-steam-1,
+  .animate-steam-2,
+  .animate-steam-3 {
     animation: none;
   }
   *,

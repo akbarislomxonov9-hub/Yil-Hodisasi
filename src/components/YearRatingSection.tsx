@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { MessageSquare, Send, Star, Users } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { MessageSquare, Send, Shuffle, Sparkles, Star, Users } from 'lucide-react';
 import {
   QUICK_REVIEWS,
   type CommunityPublicSnapshot,
@@ -7,6 +7,80 @@ import {
 } from '../data/communityTypes';
 import type { YearRatingSummary } from '../data/liveTypes';
 import { submitCommunityReview } from '../utils/communityClient';
+
+interface SampleReviewItem {
+  id: string;
+  tag: string;
+  topic: string;
+  rating: number;
+  text: string;
+}
+
+const FEATURE_SAMPLE_REVIEWS: SampleReviewItem[] = [
+  {
+    id: 'sr-age',
+    tag: 'Yosh kalkulyatori',
+    topic: 'Aniq kun va soat hisobi',
+    rating: 5,
+    text: 'Tug‘ilgan sanamni kiritishim bilan necha yil, oy, kun, hafta va soat yashaganim hamda keyingi tug‘ilgan kunimga necha kun qolgani aniq chiqdi. Boshqa saytlardagi xatolar bu yerda yo‘q.',
+  },
+  {
+    id: 'sr-passport',
+    tag: 'Yil pasporti',
+    topic: '1800–2026 to‘liq baza',
+    rating: 5,
+    text: 'Har bir yil uchun 16 ta ko‘rsatkich alohida yig‘ilgani zo‘r: asr, kabisa yili, muchal, dunyo aholisi, Buxoro amiri, AQSh prezidenti, shaxmat chempioni, Nobel va Oskar bir joyda turibdi.',
+  },
+  {
+    id: 'sr-music',
+    tag: 'Musiqa va plastinka',
+    topic: 'Haqiqiy audio namuna',
+    rating: 5,
+    text: 'Aylanadigan plastinka va igna juda chiroyli chiqqan! Tugmani bossangiz internetdan haqiqiy qo‘shiq namunasi va muqovasi darhol yangraydi, hatto 1800-yillardagi klassika ham bor.',
+  },
+  {
+    id: 'sr-games',
+    tag: 'Davr o‘yinlari',
+    topic: 'Jonli ko‘rinish va o‘ynash',
+    rating: 5,
+    text: 'O‘sha yilda qaysi o‘yin mashhur bo‘lganini surat va tavsifi bilan jonli ko‘rsatadi, Internet Archive hamda YouTube havolalari ham shu yerning o‘zida. Snake va 2048 ni o‘ynab ham ko‘rdim.',
+  },
+  {
+    id: 'sr-weather',
+    tag: 'Dunyo xaritasi',
+    topic: 'Qishki qor va ob-havo',
+    rating: 5,
+    text: '“Boshlash” tugmasi ~10 soniyada Toshkent qishida yog‘gan qor, tug‘ilgan kundagi harorat, mavsumiy mevalar, qushlar va mashhur taomlarni yig‘ib berdi. Kutish paytida rasm chizish taxtasi ham bor!',
+  },
+  {
+    id: 'sr-export',
+    tag: 'Yuklab olish',
+    topic: 'PDF, CSV, PNG, Slayd, MP4',
+    rating: 5,
+    text: 'Solnomani PDF albom, CSV jadval, PNG plakat, oflayn HTML slayd to‘plami va hatto musiqali MP4 video qilib yuklab olish mumkin ekan. Do‘stlarim bilan ulashish uchun juda qulay.',
+  },
+  {
+    id: 'sr-newspaper',
+    tag: 'Gazeta va kino',
+    topic: 'Retro sahifa va filmlar',
+    rating: 4,
+    text: 'Tug‘ilgan kunimdagi gazeta sahifasi haqiqiy arxiv nusxasidek chiqqan. Shu yilning eng mashhur filmlari, seriallari va o‘zbek kinosi ham alohida saralab berilgan.',
+  },
+  {
+    id: 'sr-compare',
+    tag: 'Taqqoslash',
+    topic: 'Ikki yilni solishtirish',
+    rating: 5,
+    text: 'O‘zimning tug‘ilgan yilimni otamning yili bilan solishtirib ko‘rdim: narxlar, o‘rtacha oylik maosh, dunyo aholisi va moda o‘rtasidagi farq juda qiziqarli ekan.',
+  },
+  {
+    id: 'sr-stars',
+    tag: 'Osmon va yulduzlar',
+    topic: 'Real suratlar va osmon',
+    rating: 4,
+    text: 'Tug‘ilgan kechadagi yulduzlar xaritasi va o‘sha yilda mashhur bo‘lgan insonlarning haqiqiy Vikipediya suratlari solnomaga o‘zgacha ruh beribdi.',
+  },
+];
 
 interface YearRatingSectionProps {
   year: number;
@@ -73,6 +147,16 @@ export function YearRatingSection({
   const [customReview, setCustomReview] = useState('');
   const [reviewSending, setReviewSending] = useState(false);
   const [reviewNotice, setReviewNotice] = useState<string | null>(null);
+  const [sampleSeed, setSampleSeed] = useState(0);
+
+  const visibleSamples = useMemo(() => {
+    const start = (sampleSeed * 3) % FEATURE_SAMPLE_REVIEWS.length;
+    const rotated = [
+      ...FEATURE_SAMPLE_REVIEWS.slice(start),
+      ...FEATURE_SAMPLE_REVIEWS.slice(0, start),
+    ];
+    return rotated.slice(0, 6);
+  }, [sampleSeed]);
 
   useEffect(() => {
     let active = true;
@@ -180,8 +264,9 @@ export function YearRatingSection({
 
   return (
     <section
+      id="baholash"
       aria-label="Yilga yulduz berish va sharhlar"
-      className="py-12 lg:py-16 bg-paper-alt border-b border-rule no-print"
+      className="py-12 lg:py-16 bg-paper-alt border-b border-rule no-print scroll-mt-16"
     >
       <div className="max-w-[960px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div className="bg-paper-pure border-2 border-ink p-6 sm:p-10 text-center">
@@ -364,7 +449,7 @@ export function YearRatingSection({
           </div>
         )}
 
-        {/* Recent Reviews visible to all users */}
+        {/* Recent Real Reviews visible to all users */}
         {publicReviews.length > 0 && (
           <div className="bg-paper-pure border border-rule p-5 sm:p-6">
             <h3 className="font-serif text-xl font-bold text-ink mb-4 flex items-center gap-2">
@@ -386,6 +471,70 @@ export function YearRatingSection({
             </div>
           </div>
         )}
+
+        {/* Clearly-labeled illustrative feature reviews explaining the whole site */}
+        <div className="bg-paper-pure border border-rule p-5 sm:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+            <div>
+              <p className="text-[11px] font-mono text-lapis inline-flex items-center gap-1.5 mb-1">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Namuna fikrlar · Sayt imkoniyatlari haqida</span>
+              </p>
+              <h3 className="font-serif text-xl sm:text-2xl font-bold text-ink">
+                Har bir bo‘lim bo‘yicha baho va tushuntirishlar
+              </h3>
+              <p className="text-xs text-ink-soft mt-1">
+                Bu kartochkalar namunaviy fikrlardir (haqiqiy ovozlar yuqoridagi reytingga yoziladi). Yoqsa, tugmani bosib o‘z nomingizdan sharh qoldiring.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSampleSeed((s) => s + 1)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border border-rule bg-paper text-ink hover:border-lapis hover:text-lapis transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Shuffle className="w-3.5 h-3.5" />
+              <span>Boshqa fikrlarni ko‘rish</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {visibleSamples.map((item) => (
+              <article
+                key={item.id}
+                className="border border-rule bg-paper p-4 flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-mono mb-2">
+                    <span className="text-lapis font-semibold">{item.tag}</span>
+                    <span className="text-[#C99B32] tracking-tight" aria-label={`${item.rating} yulduz`}>
+                      {'★'.repeat(item.rating)}
+                      {'☆'.repeat(5 - item.rating)}
+                    </span>
+                  </div>
+                  <p className="font-serif text-base font-bold text-ink mb-1.5">
+                    {item.topic}
+                  </p>
+                  <p className="text-xs text-ink-muted leading-relaxed">
+                    “{item.text}”
+                  </p>
+                </div>
+
+                <div className="pt-2.5 border-t border-rule flex items-center justify-between gap-2 text-[11px] font-mono">
+                  <span className="text-ink-soft">Namuna fikr</span>
+                  <button
+                    type="button"
+                    disabled={reviewSending}
+                    onClick={() => void handleSendReview(item.text)}
+                    className="inline-flex items-center gap-1 text-lapis hover:underline cursor-pointer disabled:opacity-50"
+                  >
+                    <Send className="w-3 h-3" />
+                    <span>Shu fikrni yuborish</span>
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

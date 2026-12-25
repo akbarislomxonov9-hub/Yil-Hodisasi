@@ -15,6 +15,7 @@ const NAV_LINKS = [
   { href: '#madaniyat', label: 'Musiqa va kino' },
   { href: '#oyinlar', label: 'O‘yinlar' },
   { href: '#yulduzlar', label: 'Yulduzlar' },
+  { href: '#sayt-haqida', label: 'Sayt haqida' },
 ];
 
 export function Header({ onSelectYearClick, currentUser, onOpenAuth, onLogout }: HeaderProps) {
